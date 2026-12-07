@@ -226,21 +226,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .story-stage {
   position: sticky;
-  top: 64px;
-  height: calc(100vh - 64px);
-  height: calc(100svh - 64px);
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
   background: #1f45d8;
   color: #ffffff;
   font-family: "Manrope", system-ui, sans-serif;
-}
-
-@media (min-width: 640px) {
-  .story-stage {
-    top: 72px;
-    height: calc(100vh - 72px);
-    height: calc(100svh - 72px);
-  }
 }
 
 .story-light {

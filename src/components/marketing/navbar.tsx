@@ -2,62 +2,75 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { GetStartedButton } from "@/components/marketing/get-started-button";
 import { useSession } from "@/lib/auth-client";
 
 export function Navbar() {
   const { data: session } = useSession();
+  const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
 
   useEffect(() => {
-    let lastY = window.scrollY;
+    let lastY = typeof window !== "undefined" ? window.scrollY : 0;
     let ticking = false;
-    let frameId = 0;
+    let frameId: number | null = null;
 
-    const update = () => {
-      const y = window.scrollY;
-      if (y <= 20) {
+    const updateScrollState = () => {
+      const currentY = window.scrollY;
+      setIsScrolled(currentY > 10);
+
+      if (currentY <= 20) {
         setIsHidden(false);
       } else {
-        const diff = y - lastY;
-        if (diff > 8 && y > 80) setIsHidden(true);
-        else if (diff < -8) setIsHidden(false);
+        const diff = currentY - lastY;
+        if (diff > 8 && currentY > 80) {
+          setIsHidden(true);
+        } else if (diff < -8) {
+          setIsHidden(false);
+        }
       }
-      lastY = y;
+
+      lastY = currentY;
       ticking = false;
     };
 
-    const onScroll = () => {
+    updateScrollState();
+
+    const handleScroll = () => {
       if (ticking) return;
       ticking = true;
-      frameId = requestAnimationFrame(update);
+      frameId = window.requestAnimationFrame(updateScrollState);
     };
 
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", updateScrollState, { passive: true });
+
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frameId);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", updateScrollState);
+      if (frameId !== null) window.cancelAnimationFrame(frameId);
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("nav-hidden", isHidden);
-    return () => document.documentElement.classList.remove("nav-hidden");
-  }, [isHidden]);
+  const isTop = !isScrolled;
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 text-slate-900 backdrop-blur-md transition-transform duration-300 ease-out ${
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] transform-gpu will-change-[transform]",
+        isTop
+          ? "bg-transparent border-b border-transparent shadow-none backdrop-blur-none text-white"
+          : "bg-white/80 backdrop-blur-md shadow-xs border-b border-slate-200/60 text-slate-900",
         isHidden ? "-translate-y-full" : "translate-y-0"
-      }`}
+      )}
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <div className="flex min-h-[64px] sm:min-h-[72px] items-center justify-between gap-2 sm:gap-5">
           <Link
             href="/"
             aria-label="SS40 Cards home"
-            className="flex shrink-0 items-center gap-2 sm:gap-3 whitespace-nowrap text-slate-900 no-underline"
+            className="flex shrink-0 items-center gap-2 sm:gap-3 whitespace-nowrap no-underline"
           >
             <svg
               width="32"
@@ -73,67 +86,106 @@ export function Navbar() {
                 width="32"
                 height="24"
                 rx="5"
-                fill="#EFF6FF"
-                stroke="#2563EB"
+                fill={isTop ? "rgba(255,255,255,0.12)" : "#EFF6FF"}
+                stroke={isTop ? "#FFFFFF" : "#2563EB"}
                 strokeWidth="1.6"
               />
               <path
                 d="M7 12h10M7 17h6"
-                stroke="#2563EB"
+                stroke={isTop ? "#FFFFFF" : "#2563EB"}
                 strokeWidth="1.6"
                 strokeLinecap="round"
               />
-              <rect x="21" y="16" width="3.2" height="3.2" fill="#0F172A" />
-              <rect x="25.6" y="16" width="3.2" height="3.2" fill="#0F172A" />
-              <rect x="21" y="20.6" width="3.2" height="3.2" fill="#0F172A" />
-              <rect x="25.6" y="20.6" width="3.2" height="3.2" fill="#2563EB" />
+              <rect
+                x="21"
+                y="16"
+                width="3.2"
+                height="3.2"
+                fill={isTop ? "#FFFFFF" : "#0F172A"}
+              />
+              <rect
+                x="25.6"
+                y="16"
+                width="3.2"
+                height="3.2"
+                fill={isTop ? "#FFFFFF" : "#0F172A"}
+              />
+              <rect
+                x="21"
+                y="20.6"
+                width="3.2"
+                height="3.2"
+                fill={isTop ? "#FFFFFF" : "#0F172A"}
+              />
+              <rect
+                x="25.6"
+                y="20.6"
+                width="3.2"
+                height="3.2"
+                fill={isTop ? "#FFF200" : "#2563EB"}
+              />
             </svg>
-            <span className="font-manrope text-[16px] sm:text-[18px] font-extrabold tracking-tight whitespace-nowrap">
+            <span
+              className={cn(
+                "font-manrope text-[16px] sm:text-[18px] font-extrabold tracking-tight whitespace-nowrap transition-colors",
+                isTop ? "text-white" : "text-slate-900"
+              )}
+            >
               SS40{" "}
-              <span className="font-serif-display text-[19px] sm:text-[22px] italic text-blue-600">
+              <span
+                className={cn(
+                  "font-serif-display text-[19px] sm:text-[22px] italic transition-colors",
+                  isTop ? "text-[#FFF200]" : "text-blue-600"
+                )}
+              >
                 Cards
               </span>
             </span>
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
-            <a
-              href="#top"
-              className="py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
-            >
-              Home
-            </a>
-            <a
-              href="#features"
-              className="py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
-            >
-              Features
-            </a>
-            <a
-              href="#how"
-              className="py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
-            >
-              How It Works
-            </a>
-            <a
-              href="#about"
-              className="py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
-            >
-              About
-            </a>
+            {[
+              ["#top", "Home"],
+              ["#features", "Features"],
+              ["#how", "How It Works"],
+              ["#about", "About"],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className={cn(
+                  "py-2 text-sm font-semibold transition-colors",
+                  isTop
+                    ? "text-white/90 hover:text-white"
+                    : "text-slate-600 hover:text-blue-600"
+                )}
+              >
+                {label}
+              </a>
+            ))}
           </nav>
 
           <div className="flex shrink-0 items-center gap-3">
             {!session?.user && (
               <Link
                 href="/login"
-                className="hidden px-3.5 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600 sm:inline-block"
+                className={cn(
+                  "hidden px-3.5 py-2 text-sm font-semibold transition-colors sm:inline-block",
+                  isTop
+                    ? "text-white/90 hover:text-white"
+                    : "text-slate-600 hover:text-blue-600"
+                )}
               >
                 Sign In
               </Link>
             )}
             <GetStartedButton
-              className="min-h-[38px] sm:min-h-[42px] whitespace-nowrap rounded-full bg-blue-600 px-3.5 sm:px-5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-700"
+              className={cn(
+                "min-h-[38px] sm:min-h-[42px] whitespace-nowrap rounded-full px-3.5 sm:px-5 text-xs sm:text-sm font-bold shadow-sm transition-colors",
+                isTop
+                  ? "bg-white text-slate-900 hover:bg-blue-50"
+                  : "bg-blue-600 text-white hover:bg-blue-700"
+              )}
               guestLabel="Create your card"
               authenticatedLabel="Create your card"
             />
