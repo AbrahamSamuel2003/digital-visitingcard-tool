@@ -6,57 +6,50 @@ import {
   FileDown,
   Smartphone,
   RefreshCw,
-  UserPlus,
+  UserCheck,
 } from "lucide-react";
+import { GetStartedButton } from "@/components/marketing/get-started-button";
 
 const FEATURES = [
   {
-    icon: LayoutTemplate,
     title: "Professional Visiting Card Templates",
-    description:
-      "Start from curated layouts across Corporate, Minimal, Creative, Luxury, Technology, and Personal Branding.",
+    desc: "Start from 71+ layouts made for print, with spacing and type already balanced.",
+    Icon: LayoutTemplate,
   },
   {
-    icon: FlipHorizontal2,
     title: "Front and Back Customization",
-    description:
-      "Design both sides independently—fonts, colors, alignment, logos, and element placement stay in sync.",
+    desc: "Design both sides of the card: details on the front, QR code on the back.",
+    Icon: FlipHorizontal2,
   },
   {
-    icon: QrCode,
     title: "Dynamic QR Code",
-    description:
-      "Every card receives a permanent URL-based QR code with high contrast and clean quiet zones for reliable scanning.",
+    desc: "The code points to your profile link, so it keeps working when your details change.",
+    Icon: QrCode,
   },
   {
-    icon: Eye,
     title: "Live Preview",
-    description:
-      "See typography, spacing, and color edits reflected immediately at true visiting card proportions.",
+    desc: "See every change on the card as you make it, before you download.",
+    Icon: Eye,
   },
   {
-    icon: FileDown,
     title: "Print-Ready PDF",
-    description:
-      "Export high-resolution front and back PDFs with configurable millimeter dimensions, bleed, and safe margins.",
+    desc: "Download a file with trim & bleed marks you can take straight to your printer.",
+    Icon: FileDown,
   },
   {
-    icon: Smartphone,
     title: "Digital Profile",
-    description:
-      "A mobile-first public webpage with one-tap Call, Email, WhatsApp, website, and enabled social links.",
+    desc: "A mobile-friendly page with your details, links and contact options.",
+    Icon: Smartphone,
   },
   {
-    icon: RefreshCw,
     title: "Instant Profile Updates",
-    description:
-      "Change your phone number, designation, or company anytime—already-printed QR codes show the latest data.",
+    desc: "Change a phone number or job title once and every printed card stays accurate.",
+    Icon: RefreshCw,
   },
   {
-    icon: UserPlus,
     title: "Save Contact Functionality",
-    description:
-      "Visitors can download a valid .vcf contact file in one tap directly from your digital profile.",
+    desc: "People add you to their phone book with one tap after they scan.",
+    Icon: UserCheck,
   },
 ];
 
@@ -64,45 +57,45 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="border-b border-border bg-card py-16 sm:py-20"
+      className="landing-layer z-[3] bg-[#EFF6FF] py-28 text-slate-900 lg:py-32"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl space-y-2">
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-accent">
-            Capabilities
-          </p>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Built for Print Precision and Live Identity
-          </h2>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            Every tool required to design physical cards and maintain an
-            accurate digital presence.
-          </p>
+      <div className="mx-auto max-w-[1240px] px-5">
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+          <div className="flex max-w-[700px] flex-col gap-4">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
+              Features
+            </span>
+            <h2 className="font-serif-display text-[clamp(36px,5vw,64px)] leading-[1.02] tracking-[-0.01em]">
+              Everything a printed card needs, and a profile it can open.
+            </h2>
+          </div>
+
+          <GetStartedButton
+            className="min-h-[48px] rounded-full bg-slate-900 px-7 text-[15px] font-bold text-white hover:bg-blue-700"
+            guestLabel="Get Started"
+            authenticatedLabel="Go to Studio"
+          />
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <div
-                key={feature.title}
-                className="rounded-xl border border-border bg-background p-5 transition-colors hover:border-foreground/25"
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground">
-                  <Icon className="h-4 w-4" />
-                </div>
-                <h3 className="mt-4 text-sm font-semibold text-foreground">
-                  {feature.title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  {feature.description}
-                </p>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map(({ title, desc, Icon }) => (
+            <div
+              key={title}
+              className="flex flex-col gap-4 rounded-[18px] border border-blue-100 bg-white px-6 pb-7 pt-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_22px_40px_-22px_rgba(37,99,235,0.22)]"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-blue-50 text-blue-600 border border-blue-100">
+                <Icon className="h-5 w-5" strokeWidth={1.8} />
               </div>
-            );
-          })}
+              <h3 className="font-manrope text-[18px] font-bold leading-snug tracking-tight text-slate-900">
+                {title}
+              </h3>
+              <p className="font-manrope text-[14.5px] leading-[1.6] text-slate-600">
+                {desc}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
-

@@ -3,28 +3,29 @@ import { GetStartedButton } from "@/components/marketing/get-started-button";
 export function FinalCta() {
   return (
     <section
-      id="about"
-      className="bg-primary py-16 text-primary-foreground sm:py-20"
+      className="landing-layer landing-stick z-[6] overflow-x-clip text-slate-900"
+      style={{
+        background: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
+      }}
     >
-      <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest opacity-75">
-          SS40 NETWORK Identity Platform
-        </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Create your visiting card once. Keep it accurate forever.
+      <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-7 px-5 py-28 lg:py-32">
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-700">
+          Your card is next
+        </span>
+        <h2 className="font-serif-display max-w-[900px] text-[clamp(42px,6.4vw,92px)] leading-[0.98] tracking-[-0.015em] text-slate-900">
+          Make the card people keep.
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed opacity-80 sm:text-base">
-          Build your digital profile, customize a print-ready front and back
-          visiting card, and share your dynamic QR code everywhere.
+        <p className="font-manrope max-w-[520px] text-[18px] leading-[1.6] text-slate-600">
+          Create your profile, pick a template, and download your print-ready
+          card with its QR code.
         </p>
-        <div className="mt-8 flex justify-center">
-          <GetStartedButton
-            size="lg"
-            className="bg-brand-accent text-brand-accent-foreground hover:bg-brand-accent/90"
-          />
-        </div>
+        <GetStartedButton
+          size="lg"
+          className="min-h-[56px] rounded-full bg-blue-600 px-9 text-base font-bold tracking-[0.08em] text-white shadow-md hover:-translate-y-0.5 hover:bg-blue-700"
+          guestLabel="GET STARTED"
+          authenticatedLabel="OPEN STUDIO"
+        />
       </div>
     </section>
   );
 }
-

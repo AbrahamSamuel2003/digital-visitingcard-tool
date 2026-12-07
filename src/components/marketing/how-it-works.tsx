@@ -1,67 +1,66 @@
+import { UserPlus, LayoutTemplate, QrCode, Share2 } from "lucide-react";
+
 const STEPS = [
   {
-    step: "01",
+    n: "01",
     title: "Create Your Profile",
-    description:
-      "Enter your personal and professional details, upload your photo or company logo, and choose which fields are public.",
+    desc: "Enter your personal and professional information.",
+    Icon: UserPlus,
   },
   {
-    step: "02",
+    n: "02",
     title: "Design Your Card",
-    description:
-      "Select a template across 6 categories and customize both front and back sides with live preview.",
+    desc: "Select a template and customize your visiting card.",
+    Icon: LayoutTemplate,
   },
   {
-    step: "03",
+    n: "03",
     title: "Generate QR Code",
-    description:
-      "Automatically embed a permanent QR code linked to your digital profile URL—never tied to static text.",
+    desc: "Automatically generate a QR code linked to your digital profile.",
+    Icon: QrCode,
   },
   {
-    step: "04",
+    n: "04",
     title: "Share & Connect",
-    description:
-      "Download your print-ready PDF, print your cards once, and let contacts scan to view and save your details.",
+    desc: "Download your card, print it, and let people scan it.",
+    Icon: Share2,
   },
 ];
 
 export function HowItWorks() {
   return (
     <section
-      id="how-it-works"
-      className="border-b border-border bg-background py-16 sm:py-20"
+      id="how"
+      className="landing-layer landing-stick z-[2] bg-white py-28 text-slate-900 lg:py-32"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl space-y-2">
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-accent">
-            Workflow
-          </p>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="mx-auto max-w-[1240px] px-5">
+        <div className="mb-14 flex max-w-[760px] flex-col gap-4">
+          <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
             How It Works
+          </span>
+          <h2 className="font-serif-display text-[clamp(36px,5vw,64px)] leading-[1.02] tracking-[-0.01em]">
+            From your details to a scannable card in four steps.
           </h2>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            Go from profile setup to print-ready visiting cards in four
-            structured steps.
-          </p>
         </div>
 
-        <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((item) => (
+        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(({ n, title, desc, Icon }) => (
             <div
-              key={item.step}
-              className="flex flex-col justify-between bg-card p-6"
+              key={n}
+              className="flex flex-col gap-3.5 border-t border-slate-200 pt-6"
             >
-              <div>
-                <span className="font-mono text-xs font-bold text-brand-accent">
-                  STEP {item.step}
-                </span>
-                <h3 className="mt-3 text-base font-semibold text-foreground">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
+              <div className="flex items-start justify-between">
+                <div className="font-serif-display text-[68px] leading-[0.9] text-blue-600">
+                  {n}
+                </div>
+                <Icon className="h-7 w-7 text-slate-800" strokeWidth={1.6} />
               </div>
+              <h3 className="font-manrope text-[20px] font-bold tracking-tight text-slate-900">
+                {title}
+              </h3>
+              <p className="font-manrope text-[15px] leading-[1.6] text-slate-600">
+                {desc}
+              </p>
             </div>
           ))}
         </div>
@@ -69,4 +68,3 @@ export function HowItWorks() {
     </section>
   );
 }
-
