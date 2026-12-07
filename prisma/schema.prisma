@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CardStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum TemplateCategory {
+  CORPORATE
+  MINIMAL
+  CREATIVE
+  LUXURY
+  TECHNOLOGY
+  PERSONAL_BRANDING
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  emailVerified Boolean        @default(false)
+  image         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  profiles      UserProfile[]
+  cards         VisitingCard[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@map("verification")
+}
+
+model UserProfile {
+  id           String              @id @default(cuid())
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  profileLabel String              @default("Primary Profile")
+  fullName     String
+  designation  String?
+  companyName  String?
+  department   String?
+  profileImage String?
+  companyLogo  String?
+  phone        String?
+  whatsapp     String?
+  email        String?
+  website      String?
+  companyUrl   String?
+  address      String?
+  city         String?
+  state        String?
+  country      String?
+  bio          String?             @db.Text
+  linkedin     String?
+  instagram    String?
+  facebook     String?
+  twitterX     String?
+
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  visibility   ProfileVisibility[]
+  cards        VisitingCard[]
+
+  @@index([userId])
+}
+
+model ProfileVisibility {
+  id        String      @id @default(cuid())
+  profileId String
+  profile   UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  fieldName String
+  isVisible Boolean     @default(true)
+
+  @@unique([profileId, fieldName])
+}
+
+model CardTemplate {
+  id           String           @id @default(cuid())
+  name         String
+  category     TemplateCategory
+  previewImage String?
+  frontConfig  Json
+  backConfig   Json
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+
+  cards        VisitingCard[]
+}
+
+model VisitingCard {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileId  String
+  profile    UserProfile   @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  templateId String?
+  template   CardTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  cardName   String
+  publicId   String        @unique
+  publicSlug String?       @unique
+  status     CardStatus    @default(DRAFT)
+
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  design     CardDesign?
+  qrProfile  QRProfile?
+
+  @@index([userId])
+  @@index([publicId])
+}
+
+model CardDesign {
+  id          String       @id @default(cuid())
+  cardId      String       @unique
+  card        VisitingCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  frontDesign Json
+  backDesign  Json
+  cardWidth   Decimal      @default(89.0) @db.Decimal(5, 2)
+  cardHeight  Decimal      @default(51.0) @db.Decimal(5, 2)
+  bleedMm     Decimal      @default(3.0)  @db.Decimal(4, 2)
+
+  updatedAt   DateTime     @updatedAt
+}
+
+model QRProfile {
+  id         String       @id @default(cuid())
+  cardId     String       @unique
+  card       VisitingCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  profileUrl String
+  qrSvg      String?      @db.Text
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+}
+

@@ -1,0 +1,20 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
+export function DashboardMain({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isStudioEditor =
+    pathname.startsWith("/dashboard/cards/") && pathname.endsWith("/edit");
+
+  if (isStudioEditor) {
+    return <main className="flex-1 min-w-0 overflow-hidden p-0">{children}</main>;
+  }
+
+  return (
+    <main className="flex-1 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-5xl">{children}</div>
+    </main>
+  );
+}
+
