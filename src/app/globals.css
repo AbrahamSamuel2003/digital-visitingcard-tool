@@ -226,13 +226,21 @@ h1, h2, h3, h4, h5, h6 {
 
 .story-stage {
   position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
+  top: 64px;
+  height: calc(100vh - 64px);
+  height: calc(100svh - 64px);
   overflow: hidden;
   background: #1f45d8;
   color: #ffffff;
   font-family: "Manrope", system-ui, sans-serif;
+}
+
+@media (min-width: 640px) {
+  .story-stage {
+    top: 72px;
+    height: calc(100vh - 72px);
+    height: calc(100svh - 72px);
+  }
 }
 
 .story-light {
@@ -246,9 +254,9 @@ h1, h2, h3, h4, h5, h6 {
   position: absolute;
   left: 0;
   right: 0;
-  top: 22vh;
+  top: 10%;
   text-align: center;
-  font: 400 clamp(64px, 14.5vw, 270px) / 0.95 "Anton", Impact, sans-serif;
+  font: 400 clamp(60px, 13.5vw, 240px) / 0.95 "Anton", Impact, sans-serif;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
@@ -265,11 +273,11 @@ h1, h2, h3, h4, h5, h6 {
   z-index: 4;
   left: 5vw;
   right: 5vw;
-  bottom: 5vh;
+  bottom: 4%;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 24px;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
@@ -277,9 +285,9 @@ h1, h2, h3, h4, h5, h6 {
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: 52%;
+  top: 46%;
   perspective: 1400px;
-  width: min(440px, 80vw);
+  width: min(420px, 78vw);
   aspect-ratio: 1.75;
   translate: -50% -50%;
 }
@@ -362,15 +370,15 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 800px) {
   .story-giant {
-    top: 17vh;
-    font-size: 21vw;
+    top: 7%;
+    font-size: 19vw;
   }
   .story-giant span {
     display: block;
     margin: 0;
   }
   .story-scene {
-    top: 48%;
+    top: 42%;
   }
   .story-step {
     left: 7vw;
