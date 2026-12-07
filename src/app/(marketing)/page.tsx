@@ -1,5 +1,4 @@
-import { Hero } from "@/components/marketing/hero";
-import { HowItWorks } from "@/components/marketing/how-it-works";
+import { HeroStory } from "@/components/marketing/hero-story";
 import { FeaturesSection } from "@/components/marketing/features";
 import { ProductDemo } from "@/components/marketing/product-demo";
 import { AboutSection } from "@/components/marketing/about";
@@ -8,8 +7,7 @@ import { FinalCta } from "@/components/marketing/final-cta";
 export default function LandingPage() {
   return (
     <>
-      <Hero />
-      <HowItWorks />
+      <HeroStory />
       <FeaturesSection />
       <ProductDemo />
       <AboutSection />

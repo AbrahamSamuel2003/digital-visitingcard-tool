@@ -57,7 +57,7 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="landing-layer z-[3] bg-[#EFF6FF] py-28 text-slate-900 lg:py-32"
+      className="landing-layer landing-stick z-[3] bg-[#EFF6FF] py-20 text-slate-900 lg:py-24"
     >
       <div className="mx-auto max-w-[1240px] px-5">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
