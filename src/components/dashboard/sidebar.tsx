@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   CreditCard,
   PlusSquare,
+  Plus,
   UserCircle,
   Settings,
 } from "lucide-react";
@@ -40,41 +41,141 @@ export function DashboardNav() {
     pathname.startsWith("/dashboard/cards/") && pathname.endsWith("/edit");
 
   return (
-    <nav
-      className={cn(
-        "sticky top-16 z-30 flex gap-1.5 overflow-x-auto border-b border-border bg-card px-4 py-2 sm:px-6 lg:h-[calc(100vh-4rem)] lg:shrink-0 lg:self-start lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r",
-        isStudioEditor
-          ? "lg:w-20 lg:px-1.5 lg:py-4 lg:gap-2"
-          : "lg:w-48 lg:px-3 lg:py-5 lg:gap-1.5"
-      )}
-    >
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const active = item.exact
-          ? pathname === item.href
-          : pathname.startsWith(item.href);
+    <>
+      {/* Desktop Left Sidebar */}
+      <nav
+        className={cn(
+          "sticky top-16 z-30 hidden lg:flex h-[calc(100vh-4rem)] shrink-0 self-start flex-col overflow-y-auto border-r border-border bg-card",
+          isStudioEditor
+            ? "w-20 px-1.5 py-4 gap-2"
+            : "w-48 px-3 py-5 gap-1.5"
+        )}
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = item.exact
+            ? pathname === item.href
+            : pathname.startsWith(item.href);
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              "flex whitespace-nowrap rounded-lg font-medium transition-colors",
-              isStudioEditor
-                ? "items-center gap-2 px-3 py-2 text-xs lg:flex-col lg:justify-center lg:gap-1 lg:px-1.5 lg:py-2.5 lg:text-[10px] lg:leading-tight lg:text-center"
-                : "items-center gap-2.5 px-3 py-2 text-sm",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-            )}
-          >
-            <Icon className="h-4 w-4 shrink-0" />
-            <span className={isStudioEditor ? "lg:whitespace-normal" : ""}>
-              {item.label}
-            </span>
-          </Link>
-        );
-      })}
-    </nav>
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex rounded-lg font-medium transition-colors",
+                isStudioEditor
+                  ? "flex-col items-center justify-center gap-1 px-1.5 py-2.5 text-[10px] leading-tight text-center"
+                  : "items-center gap-2.5 px-3 py-2 text-sm whitespace-nowrap",
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className={isStudioEditor ? "whitespace-normal" : ""}>
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Mobile Bottom Navigation Bar (hidden inside full-bleed Card Studio Editor) */}
+      {!isStudioEditor && (
+        <nav
+          aria-label="Dashboard navigation"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.1)] lg:hidden"
+        >
+          <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center px-2">
+            {/* Left 2 Tabs: Overview, My Cards */}
+            {NAV_ITEMS.slice(0, 2).map((item) => {
+              const Icon = item.icon;
+              const active = item.exact
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex flex-col items-center justify-center gap-1 py-1"
+                >
+                  <span
+                    className={cn(
+                      "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                      active
+                        ? "bg-blue-50 text-blue-600"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span
+                    className={cn(
+                      "text-[10px] leading-none",
+                      active
+                        ? "font-semibold text-blue-600"
+                        : "font-medium text-muted-foreground"
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+
+            {/* Center Elevated Create Card FAB */}
+            <div className="flex items-center justify-center">
+              <Link
+                href="/dashboard/cards/create"
+                aria-label="Create Card"
+                className={cn(
+                  "flex h-13 w-13 -translate-y-3.5 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/25 ring-4 ring-background transition-transform active:scale-95",
+                  pathname.startsWith("/dashboard/cards/create") &&
+                    "bg-blue-700"
+                )}
+              >
+                <Plus className="h-6 w-6 stroke-[2.4]" />
+              </Link>
+            </div>
+
+            {/* Right 2 Tabs: Profile, Settings */}
+            {NAV_ITEMS.slice(3, 5).map((item) => {
+              const Icon = item.icon;
+              const active = item.exact
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex flex-col items-center justify-center gap-1 py-1"
+                >
+                  <span
+                    className={cn(
+                      "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                      active
+                        ? "bg-blue-50 text-blue-600"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span
+                    className={cn(
+                      "text-[10px] leading-none",
+                      active
+                        ? "font-semibold text-blue-600"
+                        : "font-medium text-muted-foreground"
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </>
   );
 }
