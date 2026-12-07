@@ -1,14 +1,57 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { GetStartedButton } from "@/components/marketing/get-started-button";
 import { useSession } from "@/lib/auth-client";
 
 export function Navbar() {
   const { data: session } = useSession();
+  const [isHidden, setIsHidden] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+    let frameId = 0;
+
+    const update = () => {
+      const y = window.scrollY;
+      if (y <= 20) {
+        setIsHidden(false);
+      } else {
+        const diff = y - lastY;
+        if (diff > 8 && y > 80) setIsHidden(true);
+        else if (diff < -8) setIsHidden(false);
+      }
+      lastY = y;
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      frameId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frameId);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("nav-hidden", isHidden);
+    return () => document.documentElement.classList.remove("nav-hidden");
+  }, [isHidden]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 text-slate-900 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 text-slate-900 backdrop-blur-md transition-transform duration-300 ease-out ${
+        isHidden ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <div className="flex min-h-[64px] sm:min-h-[72px] items-center justify-between gap-2 sm:gap-5">
           <Link

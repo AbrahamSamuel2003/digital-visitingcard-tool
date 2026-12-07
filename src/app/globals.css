@@ -203,6 +203,11 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* When the navbar hides on scroll, let pinned sections use the freed space */
+.nav-hidden .landing-stick {
+  top: 0;
+}
+
 @media (max-width: 940px) {
   .landing-layer {
     border-radius: 28px 28px 0 0;
