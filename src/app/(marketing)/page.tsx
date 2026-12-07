@@ -9,15 +9,15 @@ export default function LandingPage() {
   return (
     <>
       <HeroStory />
-      <SectionCurveDivider topColor="#F1ECE1" bottomColor="#EFF6FF" variant="arch" />
+      <SectionCurveDivider topColor="#F1ECE1" bottomColor="#101A45" variant="arch" />
       <FeaturesSection />
-      <SectionCurveDivider topColor="#EFF6FF" bottomColor="#F8FAFC" variant="wave" />
+      <SectionCurveDivider topColor="#101A45" bottomColor="#F1ECE1" variant="wave" />
       <ProductDemo />
-      <SectionCurveDivider topColor="#F8FAFC" bottomColor="#F7F3EA" variant="dip" />
+      <SectionCurveDivider topColor="#F1ECE1" bottomColor="#101A45" variant="dip" />
       <AboutSection />
-      <SectionCurveDivider topColor="#F7F3EA" bottomColor="#EFF6FF" variant="arch" />
+      <SectionCurveDivider topColor="#101A45" bottomColor="#1F45D8" variant="arch" />
       <FinalCta />
-      <SectionCurveDivider topColor="#DBEAFE" bottomColor="#101A45" variant="wave" />
+      <SectionCurveDivider topColor="#1F45D8" bottomColor="#070B18" variant="wave" />
     </>
   );
 }

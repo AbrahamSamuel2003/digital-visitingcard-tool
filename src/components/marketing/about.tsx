@@ -1,50 +1,98 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+const STATEMENT_WORDS =
+  "SS40 NETWORK builds tools for professional networking. SS40 Cards keeps what people like about a printed card and removes the part that goes out of date: when your details change, you edit your profile and the same card keeps working.".split(
+    /\s+/
+  );
+
 export function AboutSection() {
+  const paraRef = useRef<HTMLParagraphElement>(null);
+  const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
+
+  useEffect(() => {
+    const para = paraRef.current;
+    if (!para) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+    const update = () => {
+      const h = window.innerHeight;
+      const lit = still
+        ? STATEMENT_WORDS.length
+        : clamp((h * 0.85 - para.getBoundingClientRect().top) / (h * 0.6)) *
+          STATEMENT_WORDS.length;
+
+      wordRefs.current.forEach((w, i) => {
+        if (!w) return;
+        w.style.opacity = i < lit ? "1" : "0.18";
+      });
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
     <section
       id="about"
-      className="bg-[#F7F3EA] py-14 text-slate-900 sm:py-24 lg:py-28"
+      className="relative bg-[#101A45] px-[7vw] py-[14vh] text-white"
     >
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-6 px-5 sm:gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
-        <div className="flex flex-col gap-5">
-          <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
-            About
-          </span>
-          <h2 className="font-serif-display text-[clamp(36px,5vw,64px)] leading-[1.02] tracking-[-0.01em]">
-            Made for people who still hand over a card.
-          </h2>
-          <span className="mt-1 block h-1 w-16 rounded-full bg-[#FFC46B]" />
-          <p className="font-manrope max-w-[540px] text-[17px] leading-[1.65] text-slate-600">
-            SS40 NETWORK builds tools for professional networking. SS40 Cards
-            keeps what people like about a printed card and removes the part that
-            goes out of date: when your details change, you edit your profile
-            and the same card keeps working.
-          </p>
-        </div>
+      <div className="mx-auto max-w-[1280px]">
+        <h2 className="font-anton text-[clamp(40px,6.5vw,104px)] uppercase leading-[1.04]">
+          Made for people who still hand over a card
+        </h2>
 
-        <div className="grid gap-0">
-          <div className="flex flex-col gap-1.5 border-t border-[#E4DAC2] py-3 sm:py-6">
-            <h3 className="font-manrope text-[20px] font-bold text-slate-900">
+        <p
+          ref={paraRef}
+          className="font-manrope mb-[10vh] mt-[6vh] max-w-[1100px] text-[clamp(24px,3.6vw,54px)] font-bold leading-[1.35]"
+        >
+          {STATEMENT_WORDS.map((word, idx) => (
+            <span
+              key={idx}
+              ref={(el) => {
+                wordRefs.current[idx] = el;
+              }}
+              className="transition-opacity duration-300"
+              style={{ opacity: 0.18 }}
+            >
+              {word}{" "}
+            </span>
+          ))}
+        </p>
+
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+          <div className="border-t-2 border-[#FFC46B] pt-6">
+            <h3 className="font-manrope mb-2.5 text-[clamp(20px,2.2vw,28px)] font-bold">
               Print first
             </h3>
-            <p className="font-manrope text-[15.5px] leading-[1.6] text-slate-600">
+            <p className="font-manrope text-[15.5px] leading-[1.7] text-white/85">
               Front and back layouts, print-ready PDF, and a live preview before
               you download.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5 border-t border-[#E4DAC2] py-3 sm:py-6">
-            <h3 className="font-manrope text-[20px] font-bold text-slate-900">
+
+          <div className="border-t-2 border-[#FFC46B] pt-6">
+            <h3 className="font-manrope mb-2.5 text-[clamp(20px,2.2vw,28px)] font-bold">
               Always current
             </h3>
-            <p className="font-manrope text-[15.5px] leading-[1.6] text-slate-600">
-              The QR code links to your digital profile, so edits show up without
-              a reprint.
+            <p className="font-manrope text-[15.5px] leading-[1.7] text-white/85">
+              The QR code links to your digital profile, so edits show up
+              without a reprint.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5 border-y border-[#E4DAC2] py-3 sm:py-6">
-            <h3 className="font-manrope text-[20px] font-bold text-slate-900">
+
+          <div className="border-t-2 border-[#FFC46B] pt-6">
+            <h3 className="font-manrope mb-2.5 text-[clamp(20px,2.2vw,28px)] font-bold">
               Easy to receive
             </h3>
-            <p className="font-manrope text-[15.5px] leading-[1.6] text-slate-600">
+            <p className="font-manrope text-[15.5px] leading-[1.7] text-white/85">
               Scan with the phone camera, read the profile, and save the contact
               in one tap.
             </p>
@@ -54,4 +102,3 @@ export function AboutSection() {
     </section>
   );
 }
-

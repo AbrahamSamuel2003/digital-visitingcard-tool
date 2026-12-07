@@ -1,99 +1,141 @@
-import {
-  LayoutTemplate,
-  FlipHorizontal2,
-  QrCode,
-  Eye,
-  FileDown,
-  Smartphone,
-  RefreshCw,
-  UserCheck,
-} from "lucide-react";
+"use client";
+
+import { useEffect, useRef } from "react";
 import { GetStartedButton } from "@/components/marketing/get-started-button";
 
 const FEATURES = [
   {
-    title: "Professional Visiting Card Templates",
+    n: "01",
+    title: "Professional visiting card templates",
     desc: "Start from 71+ layouts made for print, with spacing and type already balanced.",
-    Icon: LayoutTemplate,
   },
   {
-    title: "Front and Back Customization",
+    n: "02",
+    title: "Front and back customization",
     desc: "Design both sides of the card: details on the front, QR code on the back.",
-    Icon: FlipHorizontal2,
   },
   {
-    title: "Dynamic QR Code",
+    n: "03",
+    title: "Dynamic QR code",
     desc: "The code points to your profile link, so it keeps working when your details change.",
-    Icon: QrCode,
   },
   {
-    title: "Live Preview",
+    n: "04",
+    title: "Live preview",
     desc: "See every change on the card as you make it, before you download.",
-    Icon: Eye,
   },
   {
-    title: "Print-Ready PDF",
-    desc: "Download a file with trim & bleed marks you can take straight to your printer.",
-    Icon: FileDown,
+    n: "05",
+    title: "Print-ready PDF",
+    desc: "Download a file with trim and bleed marks you can take straight to your printer.",
   },
   {
-    title: "Digital Profile",
+    n: "06",
+    title: "Digital profile",
     desc: "A mobile-friendly page with your details, links and contact options.",
-    Icon: Smartphone,
   },
   {
-    title: "Instant Profile Updates",
-    desc: "Change a phone number or job title once and every printed card stays accurate.",
-    Icon: RefreshCw,
+    n: "07",
+    title: "Instant profile updates",
+    desc: "Change a phone number or job title once, and every card you have handed out opens your latest details.",
   },
   {
-    title: "Save Contact Functionality",
+    n: "08",
+    title: "Save contact",
     desc: "People add you to their phone book with one tap after they scan.",
-    Icon: UserCheck,
   },
 ];
 
 export function FeaturesSection() {
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+    const update = () => {
+      const cards = cardRefs.current;
+      cards.forEach((c, i) => {
+        if (!c) return;
+        const next = cards[i + 1];
+        const t = next
+          ? clamp(
+              1 -
+                (next.getBoundingClientRect().top -
+                  c.getBoundingClientRect().top) /
+                  Math.max(1, c.offsetHeight)
+            )
+          : 0;
+        c.style.transform = `scale(${1 - t * 0.05})`;
+      });
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
     <section
       id="features"
-      className="bg-[#EFF6FF] py-14 text-slate-900 sm:py-20 lg:py-24"
+      className="relative bg-[#101A45] px-[7vw] py-[12vh] text-white"
     >
-      <div className="mx-auto max-w-[1240px] px-5">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
-          <div className="flex max-w-[700px] flex-col gap-4">
-            <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
-              Features
-            </span>
-            <h2 className="font-serif-display text-[clamp(36px,5vw,64px)] leading-[1.02] tracking-[-0.01em]">
-              Everything a printed card needs, and a profile it can open.
-            </h2>
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-start gap-[6vw] md:grid-cols-2">
+        <header className="md:sticky md:top-[16vh]">
+          <h2 className="font-anton text-[clamp(40px,6vw,96px)] uppercase leading-[1.04]">
+            Everything a printed card needs
+          </h2>
+          <p className="font-manrope mt-5 max-w-[420px] text-[16px] leading-[1.7] text-white/85">
+            And a digital profile it can open.
+          </p>
+          <div className="mt-7">
+            <GetStartedButton
+              className="min-h-[48px] rounded-full bg-[#F1ECE1] px-7 text-sm font-bold text-[#070B18] hover:bg-white"
+              guestLabel="Go to Studio"
+              authenticatedLabel="Go to Studio"
+            />
           </div>
+        </header>
 
-          <GetStartedButton
-            className="min-h-[48px] rounded-full bg-slate-900 px-7 text-[15px] font-bold text-white hover:bg-blue-700"
-            guestLabel="Get Started"
-            authenticatedLabel="Go to Studio"
-          />
-        </div>
+        <div>
+          {FEATURES.map((f, idx) => {
+            const mod = idx % 3;
+            const surfaceClass =
+              mod === 1
+                ? "bg-[#1F45D8] text-white"
+                : mod === 2
+                ? "bg-white text-[#070B18]"
+                : "bg-[#F1ECE1] text-[#070B18]";
 
-        <div className="grid grid-flow-col auto-cols-[78%] gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
-          {FEATURES.map(({ title, desc, Icon }) => (
-            <div
-              key={title}
-              className="group flex snap-start flex-col gap-4 rounded-[18px] border border-blue-100 bg-white px-5 pb-6 pt-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_22px_40px_-22px_rgba(37,99,235,0.20),0_18px_42px_-20px_rgba(255,196,107,0.40)] sm:px-6 sm:pb-7 sm:pt-7"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-blue-100 bg-blue-50 text-blue-600 transition-colors duration-300 group-hover:border-amber-300 group-hover:bg-amber-50 group-hover:text-amber-600">
-                <Icon className="h-5 w-5" strokeWidth={1.8} />
-              </div>
-              <h3 className="font-manrope text-[18px] font-bold leading-snug tracking-tight text-slate-900">
-                {title}
-              </h3>
-              <p className="line-clamp-3 font-manrope text-[14.5px] leading-[1.6] text-slate-600 sm:line-clamp-none">
-                {desc}
-              </p>
-            </div>
-          ))}
+            return (
+              <article
+                key={f.n}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                style={{
+                  top: `calc(14vh + ${idx * 12}px)`,
+                }}
+                className={`sticky mb-[6vh] flex min-h-[260px] origin-top flex-col justify-between gap-7 rounded-[28px] p-7 shadow-[0_-14px_40px_-18px_rgba(0,0,0,0.65)] sm:min-h-[300px] sm:p-9 ${surfaceClass}`}
+              >
+                <em className="font-anton text-[56px] not-italic leading-none sm:text-[64px]">
+                  {f.n}
+                </em>
+                <div>
+                  <h3 className="font-manrope mb-2.5 text-[clamp(20px,2.2vw,28px)] font-bold leading-snug">
+                    {f.title}
+                  </h3>
+                  <p className="font-manrope text-[15.5px] leading-[1.7] opacity-85">
+                    {f.desc}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

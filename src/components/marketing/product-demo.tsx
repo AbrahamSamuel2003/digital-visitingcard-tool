@@ -1,96 +1,168 @@
-import {
-  PhoneCameraScanner,
-  PhoneDigitalProfile,
-  SampleCardStatic,
-} from "@/components/marketing/landing-card";
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { CardBackFace, CardFrontFace } from "@/components/marketing/landing-card";
+
+function buildQrCells() {
+  const cells: Array<{ x: number; y: number }> = [];
+  for (let y = 0; y < 21; y++) {
+    for (let x = 0; x < 21; x++) {
+      const corner = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+      if (!corner && (x * 7 + y * 13 + x * y * 3) % 5 < 2) {
+        cells.push({ x, y });
+      }
+    }
+  }
+  const finders: Array<[number, number]> = [
+    [0, 0],
+    [14, 0],
+    [0, 14],
+  ];
+  return { cells, finders };
+}
 
 export function ProductDemo() {
+  const demoRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const qr = useMemo(() => buildQrCells(), []);
+
+  const qrPath = useMemo(() => {
+    let d = "";
+    for (const c of qr.cells) d += `M${c.x} ${c.y}h1v1h-1z`;
+    for (const [fx, fy] of qr.finders) {
+      d += `M${fx} ${fy}h7v7h-7zM${fx + 1} ${fy + 1}v5h5v-5zM${fx + 2} ${fy + 2}h3v3h-3z`;
+    }
+    return d;
+  }, [qr]);
+
+  useEffect(() => {
+    const demo = demoRef.current;
+    const track = trackRef.current;
+    if (!demo || !track) return;
+
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const update = () => {
+      const h = window.innerHeight;
+      const denom = Math.max(1, demo.offsetHeight - h);
+      const d = clamp(-demo.getBoundingClientRect().top / denom);
+      const maxShift = Math.max(
+        0,
+        track.scrollWidth - document.documentElement.clientWidth
+      );
+      track.style.transform = `translateX(${-d * maxShift}px)`;
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
     <section
+      ref={demoRef}
       id="demo"
-      className="bg-[#F8FAFC] py-14 text-slate-900 sm:py-20 lg:py-24"
+      className="relative h-[400vh] bg-[#F1ECE1] text-[#070B18]"
     >
-      <div className="mx-auto max-w-[1240px] px-5">
-        <div className="mb-6 flex max-w-[760px] flex-col gap-3 sm:mb-10">
-          <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
-            Product demonstration
-          </span>
-          <h2 className="font-serif-display text-[clamp(36px,5vw,60px)] leading-[1.02] tracking-[-0.01em]">
-            One card, from the desk to the phone.
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center gap-[5vh] overflow-hidden">
+        <header className="px-[7vw]">
+          <h2 className="font-anton text-[clamp(34px,min(5vw,9vh),80px)] uppercase leading-[1.04]">
+            From the desk to the phone
           </h2>
-          <p className="font-manrope max-w-[560px] text-[16px] leading-[1.6] text-slate-600">
-            Sample card for a professional profile. The QR code on the back opens
-            the digital profile in any phone camera.
-          </p>
-        </div>
+        </header>
 
-        <div className="grid grid-flow-col auto-cols-[82%] gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-1 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-2">
-          <div className="flex min-w-0 snap-start flex-col items-center gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7">
-            <div className="flex w-full flex-1 items-center justify-center">
-              <div className="w-full max-w-[380px] py-1">
-                <SampleCardStatic side="front" />
+        <div
+          ref={trackRef}
+          className="flex w-max gap-[3vw] px-[7vw] will-change-transform"
+        >
+          {/* Panel 1: Physical card front */}
+          <article className="w-[min(520px,82vw)] flex-none">
+            <div className="grid h-[min(340px,38vh)] place-items-center overflow-hidden rounded-[28px] bg-[#1F45D8] text-white">
+              <div className="landing-cw w-[72%] max-w-[340px] -rotate-6">
+                <CardFrontFace name="Your Name" />
               </div>
             </div>
-            <div className="flex w-full flex-col gap-1.5">
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
-                Physical card · Front
-              </span>
-              <p className="line-clamp-2 font-manrope text-[14.5px] leading-[1.55] text-slate-600 sm:line-clamp-none">
-                Name, role and contact details on a clean blue-framed layout,
-                ready for print.
-              </p>
-            </div>
-          </div>
+            <h3 className="font-manrope mb-1.5 mt-5 text-[21px] font-bold">
+              Physical card: front
+            </h3>
+            <p className="font-manrope text-[15px] leading-[1.6] text-[#454B60]">
+              Name, role and contact details on a clean layout, ready for print.
+            </p>
+          </article>
 
-          <div className="flex min-w-0 snap-start flex-col items-center gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7">
-            <div className="flex w-full flex-1 items-center justify-center">
-              <div className="w-full max-w-[380px] py-1">
-                <SampleCardStatic side="back" />
+          {/* Panel 2: Physical card back */}
+          <article className="w-[min(520px,82vw)] flex-none">
+            <div className="grid h-[min(340px,38vh)] place-items-center overflow-hidden rounded-[28px] bg-[#101A45] text-white">
+              <div className="landing-cw w-[72%] max-w-[340px] -rotate-6">
+                <div
+                  className="landing-flip"
+                  style={{ transform: "rotateY(180deg)" }}
+                >
+                  <CardBackFace qrPath={qrPath} />
+                </div>
               </div>
             </div>
-            <div className="flex w-full flex-col gap-1.5">
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
-                Physical card · Back
-              </span>
-              <p className="line-clamp-2 font-manrope text-[14.5px] leading-[1.55] text-slate-600 sm:line-clamp-none">
-                The QR code is generated from your profile link, so it always
-                points to the right page.
-              </p>
-            </div>
-          </div>
+            <h3 className="font-manrope mb-1.5 mt-5 text-[21px] font-bold">
+              Physical card: back
+            </h3>
+            <p className="font-manrope text-[15px] leading-[1.6] text-[#454B60]">
+              The QR code is generated from your profile link.
+            </p>
+          </article>
 
-          <div className="flex min-w-0 snap-start flex-col items-center gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7">
-            <div className="flex w-full flex-1 items-center justify-center">
-              <div className="w-full max-w-[100px] sm:max-w-[200px]">
-                <PhoneCameraScanner />
+          {/* Panel 3: QR code scanning */}
+          <article className="w-[min(520px,82vw)] flex-none">
+            <div className="grid h-[min(340px,38vh)] place-items-center overflow-hidden rounded-[28px] bg-[#1F45D8] text-white">
+              <div className="relative grid aspect-square w-[min(190px,24vh)] place-items-center rounded-[24px] border-[3px] border-[#FFC46B]">
+                <div className="h-[68%] w-[68%] rounded-[10px] bg-white p-2 text-[#070B18]">
+                  <svg
+                    viewBox="0 0 21 21"
+                    shapeRendering="crispEdges"
+                    className="block h-full w-full"
+                    role="img"
+                    aria-label="QR code being scanned"
+                  >
+                    <path d={qrPath} fill="currentColor" />
+                  </svg>
+                </div>
+                <i className="landing-scanline absolute left-[8%] right-[8%] h-[3px] bg-[#FFC46B]" />
               </div>
             </div>
-            <div className="flex w-full flex-col gap-1.5">
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
-                QR code scanning
-              </span>
-              <p className="line-clamp-2 font-manrope text-[14.5px] leading-[1.55] text-slate-600 sm:line-clamp-none">
-                Anyone can point a phone camera at the card. No app to install.
-              </p>
-            </div>
-          </div>
+            <h3 className="font-manrope mb-1.5 mt-5 text-[21px] font-bold">
+              QR code scanning
+            </h3>
+            <p className="font-manrope text-[15px] leading-[1.6] text-[#454B60]">
+              Anyone can point a phone camera at the card. No app to install.
+            </p>
+          </article>
 
-          <div className="flex min-w-0 snap-start flex-col items-center gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7">
-            <div className="flex w-full flex-1 items-center justify-center">
-              <div className="w-full max-w-[100px] sm:max-w-[200px]">
-                <PhoneDigitalProfile name="Your Name" />
+          {/* Panel 4: Digital profile */}
+          <article className="w-[min(520px,82vw)] flex-none">
+            <div className="grid h-[min(340px,38vh)] place-items-center overflow-hidden rounded-[28px] bg-[#101A45] text-white">
+              <div className="w-[230px] rounded-[24px] bg-white p-5 text-center text-[#070B18] shadow-xl">
+                <div className="mx-auto mb-2 h-[54px] w-[54px] rounded-full bg-[#1F45D8]" />
+                <strong className="block text-sm font-bold">Your Name</strong>
+                <span className="my-3 inline-block rounded-full bg-[#1F45D8] px-5 py-2 text-xs font-bold text-white">
+                  Save Contact
+                </span>
+                <div className="border-t border-black/10 py-2 text-xs">
+                  you@company.com
+                </div>
+                <div className="border-t border-black/10 py-2 text-xs">
+                  ss40network.com
+                </div>
               </div>
             </div>
-            <div className="flex w-full flex-col gap-1.5">
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
-                Digital profile on a smartphone
-              </span>
-              <p className="line-clamp-2 font-manrope text-[14.5px] leading-[1.55] text-slate-600 sm:line-clamp-none">
-                The full profile opens instantly, with one tap to save the
-                contact.
-              </p>
-            </div>
-          </div>
+            <h3 className="font-manrope mb-1.5 mt-5 text-[21px] font-bold">
+              Digital profile
+            </h3>
+            <p className="font-manrope text-[15px] leading-[1.6] text-[#454B60]">
+              The full profile opens with one tap to save the contact.
+            </p>
+          </article>
         </div>
       </div>
     </section>
