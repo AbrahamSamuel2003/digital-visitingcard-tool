@@ -7,7 +7,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Card,
   CardContent,
@@ -70,7 +70,7 @@ function ResetPasswordForm() {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="p-5 sm:p-6">
         <CardTitle className="text-xl">Choose a new password</CardTitle>
         <CardDescription>
           Enter a strong password of at least 8 characters.
@@ -78,7 +78,7 @@ function ResetPasswordForm() {
       </CardHeader>
 
       <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 p-5 pt-0 sm:space-y-4 sm:p-6">
           {error && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
@@ -92,9 +92,9 @@ function ResetPasswordForm() {
             >
               New Password
             </label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
+              autoComplete="new-password"
               placeholder="Minimum 8 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -109,9 +109,9 @@ function ResetPasswordForm() {
             >
               Confirm New Password
             </label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
+              autoComplete="new-password"
               placeholder="Re-enter your new password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -120,7 +120,7 @@ function ResetPasswordForm() {
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3">
+        <CardFooter className="flex flex-col gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Updating..." : "Update Password"}
           </Button>

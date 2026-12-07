@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="p-5 sm:p-6">
         <CardTitle className="text-xl">Reset your password</CardTitle>
         <CardDescription>
           Enter your account email and we&apos;ll send you a password reset link.
@@ -60,7 +60,7 @@ export default function ForgotPasswordPage() {
       </CardHeader>
 
       {sent ? (
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 p-5 pt-0 sm:space-y-4 sm:p-6">
           <div className="rounded-lg border border-border bg-secondary p-4 text-sm text-foreground">
             If an account exists for <strong>{email}</strong>, a password reset
             link has been generated.
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
         </CardContent>
       ) : (
         <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 p-5 pt-0 sm:space-y-4 sm:p-6">
             {error && (
               <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 {error}
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
               />
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col gap-3">
+          <CardFooter className="flex flex-col gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Sending..." : "Send Reset Link"}
             </Button>

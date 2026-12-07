@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { signUp } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Card,
   CardContent,
@@ -73,7 +74,7 @@ export default function RegisterPage() {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="p-5 sm:p-6">
         <CardTitle className="text-xl">Create your account</CardTitle>
         <CardDescription>
           Start designing print-ready visiting cards with dynamic QR profiles.
@@ -81,7 +82,7 @@ export default function RegisterPage() {
       </CardHeader>
 
       <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 p-5 pt-0 sm:space-y-4 sm:p-6">
           {error && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
@@ -125,9 +126,8 @@ export default function RegisterPage() {
             >
               Password
             </label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               placeholder="Minimum 8 characters"
               value={password}
@@ -143,9 +143,8 @@ export default function RegisterPage() {
             >
               Confirm Password
             </label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               autoComplete="new-password"
               placeholder="Re-enter your password"
               value={confirmPassword}
@@ -155,7 +154,7 @@ export default function RegisterPage() {
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3">
+        <CardFooter className="flex flex-col gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Creating account..." : "Create Account"}
           </Button>

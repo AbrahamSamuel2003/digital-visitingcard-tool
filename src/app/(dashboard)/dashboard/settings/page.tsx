@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { authClient, useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Card,
   CardContent,
@@ -94,8 +94,8 @@ export default function SettingsPage() {
               <label className="text-xs font-medium text-foreground">
                 Current Password
               </label>
-              <Input
-                type="password"
+              <PasswordInput
+                autoComplete="current-password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 required
@@ -105,8 +105,8 @@ export default function SettingsPage() {
               <label className="text-xs font-medium text-foreground">
                 New Password
               </label>
-              <Input
-                type="password"
+              <PasswordInput
+                autoComplete="new-password"
                 placeholder="Minimum 8 characters"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -117,8 +117,8 @@ export default function SettingsPage() {
               <label className="text-xs font-medium text-foreground">
                 Confirm New Password
               </label>
-              <Input
-                type="password"
+              <PasswordInput
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required

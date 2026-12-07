@@ -65,7 +65,7 @@ function LoginForm() {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="p-5 sm:p-6">
         <CardTitle className="text-xl">Sign in to your account</CardTitle>
         <CardDescription>
           Manage your digital profiles, visiting cards, and QR codes.
@@ -73,7 +73,7 @@ function LoginForm() {
       </CardHeader>
 
       <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 p-5 pt-0 sm:space-y-4 sm:p-6">
           {error && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
@@ -131,7 +131,7 @@ function LoginForm() {
           </label>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3">
+        <CardFooter className="flex flex-col gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in..." : "Sign In"}
           </Button>
