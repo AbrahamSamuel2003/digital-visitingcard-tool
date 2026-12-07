@@ -57,10 +57,10 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="landing-layer landing-stick z-[3] bg-[#EFF6FF] py-20 text-slate-900 lg:py-24"
+      className="landing-layer landing-stick z-[3] bg-[#EFF6FF] py-8 text-slate-900 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1240px] px-5">
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
           <div className="flex max-w-[700px] flex-col gap-4">
             <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
               Features
@@ -77,11 +77,11 @@ export function FeaturesSection() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-flow-col auto-cols-[78%] gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
           {FEATURES.map(({ title, desc, Icon }) => (
             <div
               key={title}
-              className="flex flex-col gap-4 rounded-[18px] border border-blue-100 bg-white px-6 pb-7 pt-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_22px_40px_-22px_rgba(37,99,235,0.22)]"
+              className="flex snap-start flex-col gap-4 rounded-[18px] border border-blue-100 bg-white px-5 pb-6 pt-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_22px_40px_-22px_rgba(37,99,235,0.22)] sm:px-6 sm:pb-7 sm:pt-7"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-blue-50 text-blue-600 border border-blue-100">
                 <Icon className="h-5 w-5" strokeWidth={1.8} />
@@ -89,7 +89,7 @@ export function FeaturesSection() {
               <h3 className="font-manrope text-[18px] font-bold leading-snug tracking-tight text-slate-900">
                 {title}
               </h3>
-              <p className="font-manrope text-[14.5px] leading-[1.6] text-slate-600">
+              <p className="line-clamp-3 font-manrope text-[14.5px] leading-[1.6] text-slate-600 sm:line-clamp-none">
                 {desc}
               </p>
             </div>

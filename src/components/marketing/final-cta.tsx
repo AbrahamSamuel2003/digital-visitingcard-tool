@@ -8,7 +8,7 @@ export function FinalCta() {
         background: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
       }}
     >
-      <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-7 px-5 py-28 lg:py-32">
+      <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-5 px-5 py-14 sm:gap-7 sm:py-28 lg:py-32">
         <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-700">
           Your card is next
         </span>

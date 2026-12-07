@@ -2,9 +2,9 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="landing-layer landing-stick z-[5] bg-white py-28 text-slate-900 lg:py-32"
+      className="landing-layer landing-stick z-[5] bg-white py-8 text-slate-900 sm:py-28 lg:py-32"
     >
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-12 px-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-6 px-5 sm:gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div className="flex flex-col gap-5">
           <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600">
             About
@@ -21,7 +21,7 @@ export function AboutSection() {
         </div>
 
         <div className="grid gap-0">
-          <div className="flex flex-col gap-1.5 border-t border-slate-200 py-6">
+          <div className="flex flex-col gap-1.5 border-t border-slate-200 py-3 sm:py-6">
             <h3 className="font-manrope text-[20px] font-bold text-slate-900">
               Print first
             </h3>
@@ -30,7 +30,7 @@ export function AboutSection() {
               you download.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5 border-t border-slate-200 py-6">
+          <div className="flex flex-col gap-1.5 border-t border-slate-200 py-3 sm:py-6">
             <h3 className="font-manrope text-[20px] font-bold text-slate-900">
               Always current
             </h3>
@@ -39,7 +39,7 @@ export function AboutSection() {
               a reprint.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5 border-y border-slate-200 py-6">
+          <div className="flex flex-col gap-1.5 border-y border-slate-200 py-3 sm:py-6">
             <h3 className="font-manrope text-[20px] font-bold text-slate-900">
               Easy to receive
             </h3>

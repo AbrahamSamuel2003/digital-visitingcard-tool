@@ -65,9 +65,7 @@ export function HeroStory() {
   const cardRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
-  const dotsWrapRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<Array<HTMLElement | null>>([]);
-  const dotRefs = useRef<Array<HTMLElement | null>>([]);
   const faceRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const hoveredRef = useRef(false);
@@ -84,8 +82,7 @@ export function HeroStory() {
     const intro = introRef.current;
     const nameEl = nameRef.current;
     const phone = phoneRef.current;
-    const dotsWrap = dotsWrapRef.current;
-    if (!story || !card || !scene || !light || !giant || !intro || !nameEl || !phone || !dotsWrap) {
+    if (!story || !card || !scene || !light || !giant || !intro || !nameEl || !phone) {
       return;
     }
 
@@ -178,13 +175,6 @@ export function HeroStory() {
       phone.style.transform = `translateY(${(1 - share) * 60}vh) rotate(${
         (1 - share) * 12 + 3
       }deg)`;
-
-      dotsWrap.style.opacity = String(out);
-      const active = Math.min(3, Math.max(0, Math.floor(s - 0.9)));
-      dotRefs.current.forEach((d, i) => {
-        if (!d) return;
-        d.classList.toggle("on", i === active);
-      });
 
       rafId = requestAnimationFrame(frame);
     };
@@ -353,18 +343,6 @@ export function HeroStory() {
           <div className="border-t border-black/10 py-3 text-xs">
             ss40network.com
           </div>
-        </div>
-
-        {/* Step Progress Dots */}
-        <div ref={dotsWrapRef} className="story-dots" aria-hidden="true">
-          {[0, 1, 2, 3].map((idx) => (
-            <i
-              key={idx}
-              ref={(el) => {
-                dotRefs.current[idx] = el;
-              }}
-            />
-          ))}
         </div>
       </div>
     </section>
