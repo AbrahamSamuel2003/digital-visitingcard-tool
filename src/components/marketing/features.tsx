@@ -81,9 +81,9 @@ export function FeaturesSection() {
           {FEATURES.map(({ title, desc, Icon }) => (
             <div
               key={title}
-              className="flex snap-start flex-col gap-4 rounded-[18px] border border-blue-100 bg-white px-5 pb-6 pt-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_22px_40px_-22px_rgba(37,99,235,0.22)] sm:px-6 sm:pb-7 sm:pt-7"
+              className="group flex snap-start flex-col gap-4 rounded-[18px] border border-blue-100 bg-white px-5 pb-6 pt-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_22px_40px_-22px_rgba(37,99,235,0.20),0_18px_42px_-20px_rgba(255,196,107,0.40)] sm:px-6 sm:pb-7 sm:pt-7"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-blue-50 text-blue-600 border border-blue-100">
+              <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-blue-100 bg-blue-50 text-blue-600 transition-colors duration-300 group-hover:border-amber-300 group-hover:bg-amber-50 group-hover:text-amber-600">
                 <Icon className="h-5 w-5" strokeWidth={1.8} />
               </div>
               <h3 className="font-manrope text-[18px] font-bold leading-snug tracking-tight text-slate-900">

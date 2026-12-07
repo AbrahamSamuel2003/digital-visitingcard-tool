@@ -9,7 +9,7 @@ export function FinalCta() {
       }}
     >
       <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-5 px-5 py-14 sm:gap-7 sm:py-28 lg:py-32">
-        <span className="font-mono text-xs uppercase tracking-[0.18em] text-blue-700">
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-amber-600">
           Your card is next
         </span>
         <h2 className="font-serif-display max-w-[900px] text-[clamp(42px,6.4vw,92px)] leading-[0.98] tracking-[-0.015em] text-slate-900">
