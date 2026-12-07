@@ -8,7 +8,7 @@ export function ProductDemo() {
   return (
     <section
       id="demo"
-      className="landing-layer z-[4] bg-[#F8FAFC] py-10 text-slate-900 sm:py-20 lg:py-28"
+      className="bg-[#F8FAFC] py-14 text-slate-900 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1240px] px-5">
         <div className="mb-6 flex max-w-[760px] flex-col gap-3 sm:mb-10">

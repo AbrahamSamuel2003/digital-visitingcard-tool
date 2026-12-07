@@ -3,12 +3,12 @@ import { GetStartedButton } from "@/components/marketing/get-started-button";
 export function FinalCta() {
   return (
     <section
-      className="landing-layer landing-stick z-[6] overflow-x-clip text-slate-900"
+      className="overflow-x-clip text-slate-900"
       style={{
         background: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
       }}
     >
-      <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-5 px-5 py-14 sm:gap-7 sm:py-28 lg:py-32">
+      <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-5 px-5 py-16 sm:gap-7 sm:py-24 lg:py-28">
         <span className="font-mono text-xs uppercase tracking-[0.18em] text-amber-600">
           Your card is next
         </span>

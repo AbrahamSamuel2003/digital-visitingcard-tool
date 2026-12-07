@@ -2,7 +2,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="landing-layer landing-stick z-[5] bg-[#F7F3EA] py-8 text-slate-900 sm:py-28 lg:py-32"
+      className="bg-[#F7F3EA] py-14 text-slate-900 sm:py-24 lg:py-28"
     >
       <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-6 px-5 sm:gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div className="flex flex-col gap-5">

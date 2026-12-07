@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="landing-layer z-[7] border-t border-white/10 bg-[#101A45] pb-10 pt-24 text-[#F1ECE1]">
+    <footer className="bg-[#101A45] pb-10 pt-16 text-[#F1ECE1]">
       <div className="mx-auto max-w-[1240px] px-5">
         <div className="grid grid-cols-1 gap-10 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))]">
           <div className="mx-auto flex w-full max-w-[340px] flex-col items-center gap-4 sm:mx-0 sm:items-start">
