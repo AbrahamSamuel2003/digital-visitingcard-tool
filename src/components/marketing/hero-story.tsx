@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useSession } from "@/lib/auth-client";
 
 const THEMES: [string, string][] = [
-  ["#101a45", "#ffffff"],
-  ["#15151a", "#f6ead0"],
-  ["#ffffff", "#101a45"],
+  ["#083370", "#ffffff"],
+  ["#15151a", "#ffffff"],
+  ["#0f172a", "#f8fafc"],
 ];
 
 const STEPS = [
@@ -250,40 +250,79 @@ export function HeroStory() {
               ref={(el) => {
                 faceRefs.current[0] = el;
               }}
-              className="story-face"
+              className="story-face !p-0"
+              style={{ "--story-bg": "#083370", "--story-fg": "#ffffff" } as React.CSSProperties}
             >
-              <div className="text-[3cqw] font-bold tracking-[0.3em] text-[#ffc46b]">
-                SS40 STUDIO
-              </div>
-              <div>
+              {/* Finance Group Geometric SVG Accents */}
+              <svg
+                viewBox="0 0 89 51"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 0 0 L 29 0 L 29 8 L 13 8 L 26 21 L 20 27 L 8 15 L 8 30 L 0 30 Z"
+                  fill="#FFF200"
+                />
+                <path d="M 58 51 A 14 14 0 0 1 86 51 Z" fill="#FFF200" />
+              </svg>
+
+              {/* Company & Name (Right Column) */}
+              <div className="absolute left-[42.7%] right-[6%] top-[13.7%]">
+                <div className="text-[2.8cqw] font-semibold uppercase tracking-[0.14em] text-[#FFF200]">
+                  SS40 STUDIO
+                </div>
                 <div
                   ref={nameRef}
                   data-text="Your Name"
-                  className="text-[8cqw] font-bold"
+                  className="mt-[2.2cqw] text-[7.8cqw] font-bold leading-tight text-white"
                 >
                   Your Name
                 </div>
-                <div className="text-[3.4cqw] leading-[1.7] opacity-80">
+                <div className="mt-[0.8cqw] text-[3cqw] font-medium text-blue-100/90">
                   Brand Strategist
                 </div>
               </div>
-              <div className="text-[3.4cqw] leading-[1.7] opacity-80">
-                you@company.com
-                <br />
-                +91 90000 00000 · Chennai, India
+
+              {/* Contact Stack (Bottom-Left) */}
+              <div className="absolute bottom-[8.5%] left-[5.6%] space-y-[0.7cqw] text-[2.7cqw] leading-snug">
+                <div className="text-white">+91 90000 00000</div>
+                <div className="text-slate-200">you@company.com</div>
+                <div className="text-slate-300">Chennai, India</div>
+              </div>
+
+              {/* Website inside Yellow Semicircle (Bottom-Right) */}
+              <div className="absolute bottom-[4.5%] left-[65%] w-[27%] text-center text-[2.3cqw] font-semibold text-[#083370]">
+                ss40network.com
               </div>
             </div>
 
             <div
-              ref={(el) => {
-                faceRefs.current[1] = el;
+              className="story-face story-back !p-0"
+              style={{
+                background: "#F2F2EE",
+                color: "#083370",
+                borderColor: "#E2E8F0",
               }}
-              className="story-face story-back"
             >
-              <div className="h-[34cqw] w-[34cqw] rounded-[2cqw] bg-white p-[2cqw]">
+              {/* Finance Group Geometric Back SVG */}
+              <svg
+                viewBox="0 0 89 51"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                aria-hidden="true"
+              >
+                <circle cx="48" cy="20" r="15" fill="#FFF200" />
+              </svg>
+
+              <div className="absolute left-[6.7%] top-[19.6%] text-[6.8cqw] font-bold leading-none text-[#083370]">
+                SS40 STUDIO
+              </div>
+
+              <div className="absolute bottom-[12%] right-[9%] h-[44cqw] max-h-[44%] aspect-square rounded-[1.8cqw] bg-white p-[1.8cqw] shadow-xs">
                 <svg
                   viewBox="0 0 21 21"
-                  fill="#070b18"
+                  fill="#083370"
                   className="block h-full w-full"
                   role="img"
                   aria-label="Sample QR code"
@@ -306,9 +345,9 @@ export function HeroStory() {
                   ))}
                 </svg>
               </div>
-              <div>Scan to save my contact</div>
-              <div className="text-[3cqw] font-bold tracking-[0.3em] text-[#ffc46b]">
-                SS40 CARDS
+
+              <div className="absolute bottom-[13.7%] left-[6.7%] text-[2.8cqw] font-semibold text-[#083370]">
+                ss40network.com
               </div>
             </div>
           </div>

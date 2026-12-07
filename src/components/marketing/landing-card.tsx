@@ -71,76 +71,44 @@ export function PortraitSvg({ className = "h-full w-full" }: { className?: strin
 export function CardFrontFace({ name = "Your Name" }: { name?: string }) {
   return (
     <div
-      className="landing-cface bg-white text-slate-900"
+      className="landing-cface bg-[#083370] text-white"
       style={{
-        boxShadow: "0 2.4cqw 6cqw rgba(15, 23, 42, 0.14)",
-        border: "1px solid #DBEAFE",
+        boxShadow: "0 2.4cqw 6cqw rgba(8, 51, 112, 0.28)",
       }}
     >
-      {/* Light blue accent stripe & frame */}
-      <div
-        className="absolute inset-[2.2cqw] rounded-[2.2cqw] border border-blue-200"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(239,246,255,0.7) 0%, rgba(255,255,255,0.96) 55%, rgba(219,234,254,0.45) 100%)",
-        }}
-      />
-      <div className="absolute inset-0 flex flex-col justify-between p-[6.6cqw_7.4cqw]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-[1.8cqw] font-mono text-[2.4cqw] uppercase tracking-[0.2em] text-blue-600">
-            <svg
-              viewBox="0 0 34 34"
-              fill="none"
-              aria-hidden="true"
-              className="h-[3.6cqw] w-[3.6cqw]"
-            >
-              <rect
-                x="1"
-                y="5"
-                width="32"
-                height="24"
-                rx="5"
-                stroke="#2563EB"
-                strokeWidth="2.4"
-              />
-              <path
-                d="M7 12h10M7 17h6"
-                stroke="#2563EB"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-            </svg>
-            SS40 Studio
-          </div>
-          <span className="rounded-full bg-blue-50 px-[2.2cqw] py-[0.6cqw] font-mono text-[2cqw] font-semibold uppercase tracking-[0.14em] text-blue-700 border border-blue-200">
-            Hover to flip
-          </span>
-        </div>
+      <svg
+        viewBox="0 0 89 51"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        <path
+          d="M 0 0 L 29 0 L 29 8 L 13 8 L 26 21 L 20 27 L 8 15 L 8 30 L 0 30 Z"
+          fill="#FFF200"
+        />
+        <path d="M 58 51 A 14 14 0 0 1 86 51 Z" fill="#FFF200" />
+      </svg>
 
-        <div className="flex items-center gap-[4.4cqw]">
-          <div
-            className="h-[16cqw] w-[16cqw] flex-none overflow-hidden rounded-full bg-blue-100"
-            style={{
-              boxShadow: "0 0 0 0.6cqw #FFFFFF, 0 0 0 1cqw #2563EB",
-            }}
-          >
-            <PortraitSvg />
-          </div>
-          <div>
-            <div className="font-serif-display text-[9cqw] leading-none text-slate-900">
-              {name}
-            </div>
-            <div className="mt-[1.8cqw] font-mono text-[2.5cqw] uppercase tracking-[0.14em] text-blue-600">
-              Brand Strategist
-            </div>
-          </div>
+      <div className="absolute left-[42.7%] right-[6%] top-[13.7%]">
+        <div className="text-[2.8cqw] font-semibold uppercase tracking-[0.14em] text-[#FFF200]">
+          SS40 STUDIO
         </div>
+        <div className="mt-[2cqw] text-[7.6cqw] font-bold leading-tight text-white">
+          {name}
+        </div>
+        <div className="mt-[0.8cqw] text-[3cqw] font-medium text-blue-100/90">
+          Brand Strategist
+        </div>
+      </div>
 
-        <div className="grid gap-[1cqw] text-[2.8cqw] text-slate-600">
-          <div>you@company.com</div>
-          <div>+91 90000 00000</div>
-          <div>Chennai, India</div>
-        </div>
+      <div className="absolute bottom-[8.5%] left-[5.6%] space-y-[0.7cqw] text-[2.7cqw] leading-snug">
+        <div className="text-white">+91 90000 00000</div>
+        <div className="text-slate-200">you@company.com</div>
+        <div className="text-slate-300">Chennai, India</div>
+      </div>
+
+      <div className="absolute bottom-[4.5%] left-[65%] w-[27%] text-center text-[2.3cqw] font-semibold text-[#083370]">
+        ss40network.com
       </div>
     </div>
   );
@@ -148,43 +116,47 @@ export function CardFrontFace({ name = "Your Name" }: { name?: string }) {
 
 export function CardBackFace({
   qrPath,
-  slug = "card.example/your-name",
+  slug = "ss40network.com",
 }: {
   qrPath: string;
   slug?: string;
 }) {
   return (
     <div
-      className="landing-cface text-white"
+      className="landing-cface bg-[#F2F2EE] text-[#083370]"
       style={{
         transform: "rotateY(180deg)",
-        background: "linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)",
-        boxShadow: "0 2.4cqw 6cqw rgba(37, 99, 235, 0.28)",
+        boxShadow: "0 2.4cqw 6cqw rgba(15, 23, 42, 0.16)",
+        border: "1px solid #E2E8F0",
       }}
     >
-      <div className="absolute inset-0 flex items-center gap-[6.4cqw] p-[6.6cqw_7.4cqw]">
-        <div className="aspect-square w-[35cqw] flex-none rounded-[2.2cqw] bg-white p-[2.4cqw] text-slate-900 shadow-lg">
-          <svg
-            viewBox="0 0 21 21"
-            shapeRendering="crispEdges"
-            className="block h-full w-full"
-            role="img"
-            aria-label="Sample QR code"
-          >
-            <path d={qrPath} fill="currentColor" />
-          </svg>
-        </div>
-        <div>
-          <h4 className="font-serif-display text-[6.6cqw] leading-[1.04] text-white">
-            Scan to save my contact
-          </h4>
-          <div className="mt-[2.4cqw] font-mono text-[2.3cqw] tracking-[0.08em] text-blue-100">
-            {slug}
-          </div>
-          <div className="mt-[3.6cqw] font-mono text-[2.2cqw] uppercase tracking-[0.2em] text-sky-200">
-            SS40 Cards
-          </div>
-        </div>
+      <svg
+        viewBox="0 0 89 51"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        <circle cx="48" cy="20" r="15" fill="#FFF200" />
+      </svg>
+
+      <div className="absolute left-[6.7%] top-[19.6%] text-[6.8cqw] font-bold leading-none text-[#083370]">
+        SS40 STUDIO
+      </div>
+
+      <div className="absolute bottom-[12%] right-[9%] h-[44cqw] max-h-[44%] aspect-square rounded-[1.8cqw] bg-white p-[1.8cqw] text-[#083370] shadow-xs">
+        <svg
+          viewBox="0 0 21 21"
+          shapeRendering="crispEdges"
+          className="block h-full w-full"
+          role="img"
+          aria-label="Sample QR code"
+        >
+          <path d={qrPath} fill="currentColor" />
+        </svg>
+      </div>
+
+      <div className="absolute bottom-[13.7%] left-[6.7%] text-[2.8cqw] font-semibold text-[#083370]">
+        {slug}
       </div>
     </div>
   );
