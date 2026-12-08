@@ -71,9 +71,9 @@ export function PortraitSvg({ className = "h-full w-full" }: { className?: strin
 export function CardFrontFace({ name = "Your Name" }: { name?: string }) {
   return (
     <div
-      className="landing-cface bg-[#083370] text-white"
+      className="landing-cface bg-[#101A45] text-white"
       style={{
-        boxShadow: "0 2.4cqw 6cqw rgba(8, 51, 112, 0.28)",
+        boxShadow: "0 2.4cqw 6cqw rgba(16, 26, 69, 0.35)",
       }}
     >
       <svg
@@ -84,30 +84,30 @@ export function CardFrontFace({ name = "Your Name" }: { name?: string }) {
       >
         <path
           d="M 0 0 L 29 0 L 29 8 L 13 8 L 26 21 L 20 27 L 8 15 L 8 30 L 0 30 Z"
-          fill="#FFF200"
+          fill="#FFC46B"
         />
-        <path d="M 58 51 A 14 14 0 0 1 86 51 Z" fill="#FFF200" />
+        <path d="M 58 51 A 14 14 0 0 1 86 51 Z" fill="#FFC46B" />
       </svg>
 
       <div className="absolute left-[42.7%] right-[6%] top-[13.7%]">
-        <div className="text-[2.8cqw] font-semibold uppercase tracking-[0.14em] text-[#FFF200]">
+        <div className="text-[2.8cqw] font-semibold uppercase tracking-[0.14em] text-[#FFC46B]">
           SS40 STUDIO
         </div>
         <div className="mt-[2cqw] text-[7.6cqw] font-bold leading-tight text-white">
           {name}
         </div>
-        <div className="mt-[0.8cqw] text-[3cqw] font-medium text-blue-100/90">
+        <div className="mt-[0.8cqw] text-[3cqw] font-medium text-[#F1ECE1]/85">
           Brand Strategist
         </div>
       </div>
 
       <div className="absolute bottom-[8.5%] left-[5.6%] space-y-[0.7cqw] text-[2.7cqw] leading-snug">
         <div className="text-white">+91 90000 00000</div>
-        <div className="text-slate-200">you@company.com</div>
-        <div className="text-slate-300">Chennai, India</div>
+        <div className="text-[#F1ECE1]/85">you@company.com</div>
+        <div className="text-[#F1ECE1]/70">Chennai, India</div>
       </div>
 
-      <div className="absolute bottom-[4.5%] left-[65%] w-[27%] text-center text-[2.3cqw] font-semibold text-[#083370]">
+      <div className="absolute bottom-[4.5%] left-[65%] w-[27%] text-center text-[2.3cqw] font-semibold text-[#101A45]">
         ss40network.com
       </div>
     </div>
@@ -123,11 +123,11 @@ export function CardBackFace({
 }) {
   return (
     <div
-      className="landing-cface bg-[#F2F2EE] text-[#083370]"
+      className="landing-cface bg-[#F1ECE1] text-[#101A45]"
       style={{
         transform: "rotateY(180deg)",
         boxShadow: "0 2.4cqw 6cqw rgba(15, 23, 42, 0.16)",
-        border: "1px solid #E2E8F0",
+        border: "1px solid rgba(16, 26, 69, 0.14)",
       }}
     >
       <svg
@@ -136,14 +136,14 @@ export function CardBackFace({
         className="pointer-events-none absolute inset-0 h-full w-full"
         aria-hidden="true"
       >
-        <circle cx="48" cy="20" r="15" fill="#FFF200" />
+        <circle cx="48" cy="20" r="15" fill="#FFC46B" />
       </svg>
 
-      <div className="absolute left-[6.7%] top-[19.6%] text-[6.8cqw] font-bold leading-none text-[#083370]">
+      <div className="absolute left-[6.7%] top-[19.6%] text-[6.8cqw] font-bold leading-none text-[#101A45]">
         SS40 STUDIO
       </div>
 
-      <div className="absolute bottom-[12%] right-[9%] h-[44cqw] max-h-[44%] aspect-square rounded-[1.8cqw] bg-white p-[1.8cqw] text-[#083370] shadow-xs">
+      <div className="absolute bottom-[12%] right-[9%] h-[44cqw] max-h-[44%] aspect-square rounded-[1.8cqw] bg-white p-[1.8cqw] text-[#101A45] shadow-xs">
         <svg
           viewBox="0 0 21 21"
           shapeRendering="crispEdges"
@@ -155,7 +155,7 @@ export function CardBackFace({
         </svg>
       </div>
 
-      <div className="absolute bottom-[13.7%] left-[6.7%] text-[2.8cqw] font-semibold text-[#083370]">
+      <div className="absolute bottom-[13.7%] left-[6.7%] text-[2.8cqw] font-semibold text-[#101A45]">
         {slug}
       </div>
     </div>
