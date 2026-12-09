@@ -31,6 +31,12 @@ import {
   Copy,
   X,
   Type,
+  Undo2,
+  Redo2,
+  AlignHorizontalJustifyCenter,
+  AlignVerticalJustifyCenter,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -142,6 +148,77 @@ export function CardEditor({
   const [showSafeMargins, setShowSafeMargins] = useState(true);
   const [snapToGrid, setSnapToGrid] = useState(true);
 
+  type DesignSnapshot = { front: CardSideDesign; back: CardSideDesign };
+  const [undoStack, setUndoStack] = useState<DesignSnapshot[]>([]);
+  const [redoStack, setRedoStack] = useState<DesignSnapshot[]>([]);
+  const latestDesignRef = useRef<DesignSnapshot>({
+    front: initialFront,
+    back: initialBack,
+  });
+  const dragSnapshotRef = useRef<DesignSnapshot | null>(null);
+  const lastHistoryAtRef = useRef<number>(0);
+
+  // Mobile two-finger pinch-to-zoom state
+  const [isPinching, setIsPinching] = useState(false);
+  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const lastTapRef = useRef<number>(0);
+
+  useEffect(() => {
+    latestDesignRef.current = { front: frontDesign, back: backDesign };
+  }, [frontDesign, backDesign]);
+
+  function recordHistory(coalesceMs = 0) {
+    const now = Date.now();
+    if (coalesceMs > 0 && now - lastHistoryAtRef.current < coalesceMs) {
+      return;
+    }
+    lastHistoryAtRef.current = now;
+    const snap = latestDesignRef.current;
+    setUndoStack((prev) => [...prev.slice(-39), snap]);
+    setRedoStack([]);
+  }
+
+  function handleUndo() {
+    setUndoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const target = prev[prev.length - 1];
+      setRedoStack((r) => [...r.slice(-39), latestDesignRef.current]);
+      setFrontDesign(target.front);
+      setBackDesign(target.back);
+      return prev.slice(0, -1);
+    });
+  }
+
+  function handleRedo() {
+    setRedoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const target = prev[prev.length - 1];
+      setUndoStack((u) => [...u.slice(-39), latestDesignRef.current]);
+      setFrontDesign(target.front);
+      setBackDesign(target.back);
+      return prev.slice(0, -1);
+    });
+  }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if (key === "y" || (key === "z" && e.shiftKey)) {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const [saveState, setSaveState] = useState<"saved" | "saving" | "unsaved">(
     "saved"
   );
@@ -215,15 +292,25 @@ export function CardEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardName, frontDesign, backDesign, widthMm, heightMm, bleedMm]);
 
-  function updateSideDesign(updater: (prev: CardSideDesign) => CardSideDesign) {
+  function updateSideDesign(
+    updater: (prev: CardSideDesign) => CardSideDesign,
+    options?: { skipHistory?: boolean; coalesceMs?: number }
+  ) {
+    if (!options?.skipHistory) {
+      recordHistory(options?.coalesceMs ?? 350);
+    }
     setActiveDesign((prev) => updater(prev));
   }
 
   function updateElement(
     elementId: string,
     patch: Partial<CardElement>,
-    targetSide: CardSide = activeSide
+    targetSide: CardSide = activeSide,
+    options?: { skipHistory?: boolean; coalesceMs?: number }
   ) {
+    if (!options?.skipHistory) {
+      recordHistory(options?.coalesceMs ?? 350);
+    }
     const setter = targetSide === "front" ? setFrontDesign : setBackDesign;
     setter((prev) => ({
       ...prev,
@@ -231,6 +318,60 @@ export function CardEditor({
         el.id === elementId ? { ...el, ...patch } : el
       ),
     }));
+  }
+
+  function scaleElement(el: CardElement, direction: 1 | -1) {
+    if (!NON_TEXT_ELEMENT_TYPES.includes(el.type)) {
+      const nextSize = Math.max(
+        5,
+        Math.min(32, Number(((el.fontSizePt ?? 9) + direction * 0.5).toFixed(1)))
+      );
+      updateElement(el.id, { fontSizePt: nextSize }, activeSide, {
+        coalesceMs: 0,
+      });
+      return;
+    }
+    const factor = direction > 0 ? 1.1 : 0.9;
+    const nextW = Math.max(
+      2,
+      Math.min(widthMm, Number((el.widthMm * factor).toFixed(1)))
+    );
+    const nextH = Math.max(
+      1,
+      Math.min(heightMm, Number((el.heightMm * factor).toFixed(1)))
+    );
+    const nextX = Math.max(
+      0,
+      Math.min(widthMm - nextW, Number((el.xMm - (nextW - el.widthMm) / 2).toFixed(1)))
+    );
+    const nextY = Math.max(
+      0,
+      Math.min(heightMm - nextH, Number((el.yMm - (nextH - el.heightMm) / 2).toFixed(1)))
+    );
+    updateElement(
+      el.id,
+      { widthMm: nextW, heightMm: nextH, xMm: nextX, yMm: nextY },
+      activeSide,
+      { coalesceMs: 0 }
+    );
+  }
+
+  function centerElement(el: CardElement, axis: "x" | "y") {
+    if (axis === "x") {
+      updateElement(
+        el.id,
+        { xMm: Number(((widthMm - el.widthMm) / 2).toFixed(1)) },
+        activeSide,
+        { coalesceMs: 0 }
+      );
+    } else {
+      updateElement(
+        el.id,
+        { yMm: Number(((heightMm - el.heightMm) / 2).toFixed(1)) },
+        activeSide,
+        { coalesceMs: 0 }
+      );
+    }
   }
 
   function addCustomTextElement() {
@@ -266,6 +407,7 @@ export function CardEditor({
   }
 
   function applyTemplate(tpl: TemplateOption) {
+    recordHistory(0);
     setFrontDesign(tpl.frontConfig);
     setBackDesign(tpl.backConfig);
     setSelectedId(null);
@@ -349,6 +491,28 @@ export function CardEditor({
         </div>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hidden sm:inline-flex h-8 w-8 p-0"
+            onClick={handleUndo}
+            disabled={undoStack.length === 0}
+            title="Undo (Ctrl+Z)"
+            aria-label="Undo"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hidden sm:inline-flex h-8 w-8 p-0"
+            onClick={handleRedo}
+            disabled={redoStack.length === 0}
+            title="Redo (Ctrl+Y)"
+            aria-label="Redo"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -753,14 +917,7 @@ export function CardEditor({
                 <div className="flex items-center rounded border border-input bg-background">
                   <button
                     type="button"
-                    onClick={() =>
-                      updateElement(selectedElement.id, {
-                        fontSizePt: Math.max(
-                          5,
-                          (selectedElement.fontSizePt ?? 9) - 0.5
-                        ),
-                      })
-                    }
+                    onClick={() => scaleElement(selectedElement, -1)}
                     className="px-1.5 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
                     title="Decrease font size"
                   >
@@ -771,14 +928,7 @@ export function CardEditor({
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
-                      updateElement(selectedElement.id, {
-                        fontSizePt: Math.min(
-                          36,
-                          (selectedElement.fontSizePt ?? 9) + 0.5
-                        ),
-                      })
-                    }
+                    onClick={() => scaleElement(selectedElement, 1)}
                     className="px-1.5 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
                     title="Increase font size"
                   >
@@ -853,6 +1003,25 @@ export function CardEditor({
                   </span>
                 </label>
 
+                <div className="flex items-center rounded border border-input bg-background p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => centerElement(selectedElement, "x")}
+                    className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Center horizontally on card"
+                  >
+                    <AlignHorizontalJustifyCenter className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => centerElement(selectedElement, "y")}
+                    className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Center vertically on card"
+                  >
+                    <AlignVerticalJustifyCenter className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
                 {selectedElement.type === "customText" && (
                   <button
                     type="button"
@@ -863,6 +1032,86 @@ export function CardEditor({
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 )}
+              </div>
+            ) : selectedElement ? (
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-foreground">
+                  {selectedElement.label}
+                </span>
+
+                <div className="flex items-center rounded border border-input bg-background">
+                  <button
+                    type="button"
+                    onClick={() => scaleElement(selectedElement, -1)}
+                    className="px-1.5 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Shrink element"
+                  >
+                    <Minus className="h-3 w-3" />
+                  </button>
+                  <span className="px-1.5 font-mono text-[11px] text-foreground">
+                    {selectedElement.widthMm}×{selectedElement.heightMm}mm
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => scaleElement(selectedElement, 1)}
+                    className="px-1.5 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Enlarge element"
+                  >
+                    <Plus className="h-3 w-3" />
+                  </button>
+                </div>
+
+                <div className="flex items-center rounded border border-input bg-background p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => centerElement(selectedElement, "x")}
+                    className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Center horizontally on card"
+                  >
+                    <AlignHorizontalJustifyCenter className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => centerElement(selectedElement, "y")}
+                    className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Center vertically on card"
+                  >
+                    <AlignVerticalJustifyCenter className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {(selectedElement.type === "accentBar" ||
+                  selectedElement.type === "divider" ||
+                  selectedElement.type === "vectorShape" ||
+                  selectedElement.type === "iconBadge") && (
+                  <label
+                    className="flex items-center gap-1.5 rounded border border-input bg-background px-1.5 py-0.5 text-xs cursor-pointer"
+                    title="Element color"
+                  >
+                    <input
+                      type="color"
+                      value={
+                        selectedElement.backgroundColor ??
+                        activeDesign.accentColor
+                      }
+                      onChange={(e) =>
+                        updateElement(selectedElement.id, {
+                          backgroundColor: e.target.value,
+                        })
+                      }
+                      className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
+                    />
+                  </label>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => removeElement(selectedElement.id)}
+                  className="flex h-7 w-7 items-center justify-center rounded border border-input bg-background text-destructive hover:bg-destructive/10 cursor-pointer"
+                  title="Remove element"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
             ) : (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -920,8 +1169,101 @@ export function CardEditor({
             </div>
           </div>
 
+          {/* Mobile Quick Bar: Undo/Redo & Pinch Zoom Status (< xl) */}
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-card/90 px-3 py-1.5 xl:hidden">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={undoStack.length === 0}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-foreground disabled:opacity-40"
+                aria-label="Undo"
+              >
+                <Undo2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRedo}
+                disabled={redoStack.length === 0}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-foreground disabled:opacity-40"
+                aria-label="Redo"
+              >
+                <Redo2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setZoom((z) => Math.max(0.75, Number((z - 0.15).toFixed(2))))
+                }
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground"
+                aria-label="Zoom out"
+              >
+                <ZoomOut className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom(1)}
+                className="h-7 rounded-md border border-border bg-background px-2 font-mono text-[11px] text-foreground"
+                title="Tap to reset zoom"
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))
+                }
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground"
+                aria-label="Zoom in"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
           {/* Center Canvas Stage */}
-          <div className="flex flex-1 flex-col items-center justify-start gap-4 overflow-auto p-4 pb-24 xl:justify-center xl:gap-6 xl:p-8">
+          <div
+            className="flex flex-1 flex-col items-center justify-start gap-4 overflow-auto p-4 pb-24 xl:justify-center xl:gap-6 xl:p-8"
+            onTouchStart={(e) => {
+              if (e.touches.length === 2) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                pinchStartRef.current = {
+                  dist: Math.hypot(dx, dy) || 1,
+                  zoom,
+                };
+                setIsPinching(true);
+              } else if (e.touches.length === 1 && e.target === e.currentTarget) {
+                const now = Date.now();
+                if (now - lastTapRef.current < 280) {
+                  setZoom(1);
+                }
+                lastTapRef.current = now;
+              }
+            }}
+            onTouchMove={(e) => {
+              if (e.touches.length === 2 && pinchStartRef.current) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                const dist = Math.hypot(dx, dy);
+                const ratio = dist / pinchStartRef.current.dist;
+                const next = Math.max(
+                  0.75,
+                  Math.min(2.0, Number((pinchStartRef.current.zoom * ratio).toFixed(2)))
+                );
+                setZoom(next);
+              }
+            }}
+            onTouchEnd={(e) => {
+              if (e.touches.length < 2) {
+                pinchStartRef.current = null;
+                setIsPinching(false);
+              }
+            }}
+          >
             {(viewMode === "front" || viewMode === "both") && (
               <div className="space-y-1.5">
                 {viewMode === "both" && (
@@ -947,12 +1289,29 @@ export function CardEditor({
                     }
                     showSafeMargins={showSafeMargins}
                     snapToGrid={snapToGrid}
+                    isPinching={isPinching}
                     onSelectElement={(id) => {
                       setActiveSide("front");
                       setSelectedId(id);
                     }}
+                    onDragStart={() => {
+                      dragSnapshotRef.current = {
+                        front: frontDesign,
+                        back: backDesign,
+                      };
+                    }}
+                    onDragEnd={(moved) => {
+                      if (moved && dragSnapshotRef.current) {
+                        const snap = dragSnapshotRef.current;
+                        setUndoStack((prev) => [...prev.slice(-39), snap]);
+                        setRedoStack([]);
+                      }
+                      dragSnapshotRef.current = null;
+                    }}
                     onMoveElement={(id, xMm, yMm) =>
-                      updateElement(id, { xMm, yMm }, "front")
+                      updateElement(id, { xMm, yMm }, "front", {
+                        skipHistory: true,
+                      })
                     }
                   />
                 </div>
@@ -984,12 +1343,29 @@ export function CardEditor({
                     }
                     showSafeMargins={showSafeMargins}
                     snapToGrid={snapToGrid}
+                    isPinching={isPinching}
                     onSelectElement={(id) => {
                       setActiveSide("back");
                       setSelectedId(id);
                     }}
+                    onDragStart={() => {
+                      dragSnapshotRef.current = {
+                        front: frontDesign,
+                        back: backDesign,
+                      };
+                    }}
+                    onDragEnd={(moved) => {
+                      if (moved && dragSnapshotRef.current) {
+                        const snap = dragSnapshotRef.current;
+                        setUndoStack((prev) => [...prev.slice(-39), snap]);
+                        setRedoStack([]);
+                      }
+                      dragSnapshotRef.current = null;
+                    }}
                     onMoveElement={(id, xMm, yMm) =>
-                      updateElement(id, { xMm, yMm }, "back")
+                      updateElement(id, { xMm, yMm }, "back", {
+                        skipHistory: true,
+                      })
                     }
                   />
                 </div>
@@ -1066,14 +1442,7 @@ export function CardEditor({
                         <div className="flex h-8 items-center rounded-md border border-input bg-background">
                           <button
                             type="button"
-                            onClick={() =>
-                              updateElement(selectedElement.id, {
-                                fontSizePt: Math.max(
-                                  5,
-                                  (selectedElement.fontSizePt ?? 9) - 0.5
-                                ),
-                              })
-                            }
+                            onClick={() => scaleElement(selectedElement, -1)}
                             className="px-2 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
                             aria-label="Decrease font size"
                           >
@@ -1084,14 +1453,7 @@ export function CardEditor({
                           </span>
                           <button
                             type="button"
-                            onClick={() =>
-                              updateElement(selectedElement.id, {
-                                fontSizePt: Math.min(
-                                  36,
-                                  (selectedElement.fontSizePt ?? 9) + 0.5
-                                ),
-                              })
-                            }
+                            onClick={() => scaleElement(selectedElement, 1)}
                             className="px-2 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
                             aria-label="Increase font size"
                           >
@@ -1164,8 +1526,72 @@ export function CardEditor({
                             Color
                           </span>
                         </label>
+
+                        <div className="flex h-8 items-center rounded-md border border-input bg-background p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => centerElement(selectedElement, "x")}
+                            className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                            aria-label="Center horizontally"
+                          >
+                            <AlignHorizontalJustifyCenter className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => centerElement(selectedElement, "y")}
+                            className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                            aria-label="Center vertically"
+                          >
+                            <AlignVerticalJustifyCenter className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </>
+                  )}
+
+                  {!isTextElement && (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex h-8 items-center rounded-md border border-input bg-background">
+                        <button
+                          type="button"
+                          onClick={() => scaleElement(selectedElement, -1)}
+                          className="px-2 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                          aria-label="Shrink element"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="px-1.5 font-mono text-xs text-foreground">
+                          {selectedElement.widthMm}×{selectedElement.heightMm}mm
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => scaleElement(selectedElement, 1)}
+                          className="px-2 py-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                          aria-label="Enlarge element"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+
+                      <div className="flex h-8 items-center rounded-md border border-input bg-background p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => centerElement(selectedElement, "x")}
+                          className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                          aria-label="Center horizontally"
+                        >
+                          <AlignHorizontalJustifyCenter className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => centerElement(selectedElement, "y")}
+                          className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                          aria-label="Center vertically"
+                        >
+                          <AlignVerticalJustifyCenter className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
                   )}
 
                   {(selectedElement.type === "accentBar" ||
@@ -1347,21 +1773,37 @@ export function CardEditor({
               </button>
             </div>
 
-            <div className="flex items-center gap-1">
-              {[0.75, 1, 1.2].map((z) => (
-                <button
-                  key={z}
-                  type="button"
-                  onClick={() => setZoom(z)}
-                  className={`rounded px-2 py-1 font-mono text-[11px] cursor-pointer ${
-                    zoom === z
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {Math.round(z * 100)}%
-                </button>
-              ))}
+            <div className="flex items-center gap-1 rounded-md border border-border bg-background p-0.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setZoom((z) => Math.max(0.75, Number((z - 0.1).toFixed(2))))
+                }
+                className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Zoom out"
+                aria-label="Zoom out"
+              >
+                <ZoomOut className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom(1)}
+                className="rounded px-2 py-0.5 font-mono text-[11px] text-foreground hover:bg-secondary cursor-pointer"
+                title="Reset zoom to 100%"
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2))))
+                }
+                className="rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Zoom in"
+                aria-label="Zoom in"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
 

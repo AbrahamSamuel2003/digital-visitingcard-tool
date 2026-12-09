@@ -33,8 +33,11 @@ interface CardCanvasProps {
   selectedElementId?: string | null;
   showSafeMargins?: boolean;
   snapToGrid?: boolean;
+  isPinching?: boolean;
   onSelectElement?: (id: string | null) => void;
   onMoveElement?: (id: string, xMm: number, yMm: number) => void;
+  onDragStart?: () => void;
+  onDragEnd?: (moved: boolean) => void;
 }
 
 function getBackgroundStyle(design: CardSideDesign): string {
@@ -179,8 +182,11 @@ export function CardCanvas({
   selectedElementId = null,
   showSafeMargins = false,
   snapToGrid = true,
+  isPinching = false,
   onSelectElement,
   onMoveElement,
+  onDragStart,
+  onDragEnd,
 }: CardCanvasProps) {
   const pxPerMm = displayWidthPx / widthMm;
   const displayHeightPx = heightMm * pxPerMm;
@@ -192,6 +198,7 @@ export function CardCanvas({
     startY: number;
     origXMm: number;
     origYMm: number;
+    moved: boolean;
   } | null>(null);
 
   const [activeGuides, setActiveGuides] = useState<{
@@ -201,7 +208,7 @@ export function CardCanvas({
   } | null>(null);
 
   function handlePointerDown(e: React.PointerEvent, el: CardElement) {
-    if (!interactive) return;
+    if (!interactive || isPinching) return;
     if (el.type === "vectorShape" && el.widthMm >= widthMm - 5) {
       // Allow clicking background-sized vector shapes to deselect or select canvas
       return;
@@ -210,6 +217,7 @@ export function CardCanvas({
     onSelectElement?.(el.id);
 
     if (!onMoveElement) return;
+    onDragStart?.();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     setDragState({
       id: el.id,
@@ -217,6 +225,7 @@ export function CardCanvas({
       startY: e.clientY,
       origXMm: el.xMm,
       origYMm: el.yMm,
+      moved: false,
     });
     setActiveGuides({
       vGuides: [],
@@ -232,6 +241,11 @@ export function CardCanvas({
 
   function handlePointerMove(e: React.PointerEvent) {
     if (!dragState || !onMoveElement) return;
+    if (isPinching) {
+      setDragState(null);
+      setActiveGuides(null);
+      return;
+    }
     const draggedEl = design.elements.find((el) => el.id === dragState.id);
     if (!draggedEl) return;
 
@@ -319,11 +333,15 @@ export function CardCanvas({
         heightMm: draggedEl.heightMm,
       },
     });
+    if (!dragState.moved && (Math.abs(nextX - dragState.origXMm) > 0.05 || Math.abs(nextY - dragState.origYMm) > 0.05)) {
+      setDragState((prev) => (prev ? { ...prev, moved: true } : prev));
+    }
     onMoveElement(dragState.id, nextX, nextY);
   }
 
   function handlePointerUp(e: React.PointerEvent) {
     if (!dragState) return;
+    const didMove = dragState.moved;
     try {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {
@@ -331,6 +349,7 @@ export function CardCanvas({
     }
     setDragState(null);
     setActiveGuides(null);
+    onDragEnd?.(didMove);
   }
 
   const fontWeightMap: Record<string, number> = {
