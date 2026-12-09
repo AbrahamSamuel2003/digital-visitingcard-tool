@@ -37,6 +37,7 @@ import {
   AlignVerticalJustifyCenter,
   ZoomIn,
   ZoomOut,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -1377,14 +1378,102 @@ export function CardEditor({
               }
             }}
           >
+            {/* Direct Front / Back Workspace Switcher (Desktop & Mobile) */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-xs"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("front");
+                  setActiveSide("front");
+                  setSelectedId(null);
+                }}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  activeSide === "front" && viewMode !== "both"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Page 1 · Front
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("back");
+                  setActiveSide("back");
+                  setSelectedId(null);
+                }}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  activeSide === "back" && viewMode !== "both"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Page 2 · Back (QR)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextSide = activeSide === "front" ? "back" : "front";
+                  setViewMode(nextSide);
+                  setActiveSide(nextSide);
+                  setSelectedId(null);
+                }}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+                title={
+                  activeSide === "front"
+                    ? "Flip to Back Side (QR)"
+                    : "Flip to Front Side"
+                }
+                aria-label="Flip card side"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             {(viewMode === "front" || viewMode === "both") && (
-              <div className="space-y-1.5">
+              <div
+                className="space-y-1.5"
+                onClick={(e) => {
+                  if (viewMode === "both") {
+                    e.stopPropagation();
+                    setActiveSide("front");
+                  }
+                }}
+              >
                 {viewMode === "both" && (
-                  <p className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
-                    Page 1 · Front Side
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                      <span>Page 1 · Front Side</span>
+                      {activeSide === "front" && (
+                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">
+                          Active
+                        </span>
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setViewMode("front");
+                        setActiveSide("front");
+                        setSelectedId(null);
+                      }}
+                      className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                    >
+                      Focus Front →
+                    </button>
+                  </div>
                 )}
-                <div className="shadow-xl ring-1 ring-black/5">
+                <div
+                  className={`shadow-xl transition-all ${
+                    viewMode === "both" && activeSide === "front"
+                      ? "ring-2 ring-primary"
+                      : "ring-1 ring-black/5"
+                  }`}
+                >
                   <CardCanvas
                     design={frontDesign}
                     profile={profile}
@@ -1437,13 +1526,46 @@ export function CardEditor({
             )}
 
             {(viewMode === "back" || viewMode === "both") && (
-              <div className="space-y-1.5">
+              <div
+                className="space-y-1.5"
+                onClick={(e) => {
+                  if (viewMode === "both") {
+                    e.stopPropagation();
+                    setActiveSide("back");
+                  }
+                }}
+              >
                 {viewMode === "both" && (
-                  <p className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
-                    Page 2 · Back Side (Dynamic QR)
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                      <span>Page 2 · Back Side (Dynamic QR)</span>
+                      {activeSide === "back" && (
+                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">
+                          Active
+                        </span>
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setViewMode("back");
+                        setActiveSide("back");
+                        setSelectedId(null);
+                      }}
+                      className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                    >
+                      Focus Back →
+                    </button>
+                  </div>
                 )}
-                <div className="shadow-xl ring-1 ring-black/5">
+                <div
+                  className={`shadow-xl transition-all ${
+                    viewMode === "both" && activeSide === "back"
+                      ? "ring-2 ring-primary"
+                      : "ring-1 ring-black/5"
+                  }`}
+                >
                   <CardCanvas
                     design={backDesign}
                     profile={profile}
@@ -1945,17 +2067,33 @@ export function CardEditor({
                 <LayoutGrid className="h-4 w-4 text-primary" />
                 <span>Templates</span>
               </button>
-              <div className="pointer-events-auto rounded-full border border-border bg-card/95 px-3 py-1 font-mono text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur">
-                Page {activeSide === "front" ? "1" : "2"}/2
-              </div>
               <button
                 type="button"
                 onClick={() => setMobileSheet("pages")}
-                className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-lg active:scale-95 transition-transform cursor-pointer"
-                aria-label="Switch Front and Back Pages"
+                className="pointer-events-auto rounded-full border border-border bg-card/95 px-3 py-1 font-mono text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur active:scale-95 transition-transform cursor-pointer"
+                aria-label="Open Pages Switcher"
               >
-                <Copy className="h-4 w-4 text-primary" />
-                <span>Front / Back</span>
+                Page {activeSide === "front" ? "1" : "2"}/2
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextSide = activeSide === "front" ? "back" : "front";
+                  setViewMode(nextSide);
+                  setActiveSide(nextSide);
+                  setSelectedId(null);
+                }}
+                className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-lg active:scale-95 transition-transform cursor-pointer"
+                aria-label={
+                  activeSide === "front"
+                    ? "Switch to Back Side (QR)"
+                    : "Switch to Front Side"
+                }
+              >
+                <RefreshCw className="h-4 w-4 text-primary" />
+                <span>
+                  {activeSide === "front" ? "Back (QR)" : "Front Side"}
+                </span>
               </button>
             </div>
           )}
