@@ -301,9 +301,9 @@ export function CardEditor({
   return (
     <div className="flex h-[calc(100dvh-7.5rem)] lg:h-[calc(100vh-4rem)] flex-col overflow-hidden bg-background">
       {/* Top Studio Header Bar */}
-      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <Link href="/dashboard/cards">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-1.5 sm:gap-2 border-b border-border bg-card px-2.5 sm:px-3">
+        <div className="flex flex-1 items-center gap-1.5 sm:gap-2 min-w-0">
+          <Link href="/dashboard/cards" className="shrink-0">
             <Button variant="ghost" size="sm" className="h-8 px-2">
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Cards</span>
@@ -312,10 +312,10 @@ export function CardEditor({
           <Input
             value={cardName}
             onChange={(e) => setCardName(e.target.value)}
-            className="h-8 w-36 text-xs font-semibold sm:w-52"
+            className="h-8 w-full min-w-0 max-w-[208px] text-xs font-semibold"
             aria-label="Card name"
           />
-          <span className="hidden font-mono text-[11px] text-muted-foreground md:inline">
+          <span className="hidden font-mono text-[11px] text-muted-foreground md:inline shrink-0">
             {saveState === "saving"
               ? "Saving..."
               : saveState === "unsaved"
@@ -325,7 +325,7 @@ export function CardEditor({
         </div>
 
         {/* Front / Back / Both Switcher */}
-        <div className="hidden sm:inline-flex rounded-lg border border-border bg-background p-0.5">
+        <div className="hidden shrink-0 sm:inline-flex rounded-lg border border-border bg-background p-0.5">
           {(["front", "back", "both"] as const).map((mode) => (
             <button
               key={mode}
@@ -348,12 +348,13 @@ export function CardEditor({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <Button
             variant="outline"
             size="sm"
-            className="h-8 px-2.5 text-xs"
+            className="h-8 px-2 sm:px-2.5 text-xs"
             onClick={() => persistDesign(false)}
+            aria-label="Save card design"
           >
             <Save className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Save</span>
@@ -361,20 +362,30 @@ export function CardEditor({
           <Button
             variant={status === "PUBLISHED" ? "secondary" : "default"}
             size="sm"
-            className="h-8 px-2.5 text-xs"
+            className="h-8 px-2 sm:px-2.5 text-xs"
             onClick={togglePublish}
           >
             <Globe className="h-3.5 w-3.5" />
             <span>{status === "PUBLISHED" ? "Published" : "Publish"}</span>
           </Button>
           <Link href={`/dashboard/cards/${cardId}`}>
-            <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-2 sm:px-2.5 text-xs"
+              aria-label="Preview and QR"
+            >
               <QrCode className="h-3.5 w-3.5" />
               <span className="hidden lg:inline">QR</span>
             </Button>
           </Link>
           <a href={`/api/export/${cardId}`} download>
-            <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-2 sm:px-2.5 text-xs"
+              aria-label="Export PDF"
+            >
               <FileDown className="h-3.5 w-3.5" />
               <span className="hidden lg:inline">PDF</span>
             </Button>

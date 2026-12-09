@@ -130,13 +130,13 @@ async function PublicProfileContent({
             {p.phone && (
               <a
                 href={`tel:${p.phone}`}
-                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
               >
-                <span className="flex items-center gap-3 font-medium text-foreground">
+                <span className="flex shrink-0 items-center gap-3 font-medium text-foreground">
                   <Phone className="h-4 w-4 text-brand-accent" />
                   Call Now
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="min-w-0 truncate text-right font-mono text-xs text-muted-foreground">
                   {p.phone}
                 </span>
               </a>
@@ -147,13 +147,13 @@ async function PublicProfileContent({
                 href={`https://wa.me/${cleanWhatsapp}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
               >
-                <span className="flex items-center gap-3 font-medium text-foreground">
+                <span className="flex shrink-0 items-center gap-3 font-medium text-foreground">
                   <MessageCircle className="h-4 w-4 text-accent" />
                   WhatsApp
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="min-w-0 truncate text-right font-mono text-xs text-muted-foreground">
                   Message
                 </span>
               </a>
@@ -162,13 +162,13 @@ async function PublicProfileContent({
             {p.email && (
               <a
                 href={`mailto:${p.email}`}
-                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
               >
-                <span className="flex items-center gap-3 font-medium text-foreground">
+                <span className="flex shrink-0 items-center gap-3 font-medium text-foreground">
                   <Mail className="h-4 w-4 text-brand-accent" />
                   Send Email
                 </span>
-                <span className="max-w-[180px] truncate text-xs text-muted-foreground">
+                <span className="min-w-0 truncate text-right text-xs text-muted-foreground">
                   {p.email}
                 </span>
               </a>
@@ -179,13 +179,13 @@ async function PublicProfileContent({
                 href={p.website ?? p.companyUrl ?? "#"}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm transition-colors hover:bg-secondary"
               >
-                <span className="flex items-center gap-3 font-medium text-foreground">
+                <span className="flex shrink-0 items-center gap-3 font-medium text-foreground">
                   <Globe className="h-4 w-4 text-brand-accent" />
                   Website
                 </span>
-                <span className="max-w-[180px] truncate text-xs text-muted-foreground">
+                <span className="min-w-0 truncate text-right text-xs text-muted-foreground">
                   {(p.website ?? p.companyUrl ?? "").replace(/^https?:\/\//, "")}
                 </span>
               </a>
@@ -221,7 +221,7 @@ async function PublicProfileContent({
                 <MapPin className="h-3.5 w-3.5" />
                 Location
               </h2>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="break-words text-xs leading-relaxed text-muted-foreground">
                 {addressParts.join(", ")}
               </p>
             </div>

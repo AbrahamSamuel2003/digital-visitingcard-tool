@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/session";
 import { getPublicCardUrl } from "@/lib/qr";
 import type { CardSideDesign } from "@/types/card-design";
-import { CardCanvas } from "@/components/designer/card-canvas";
+import { ResponsiveCardPreview } from "@/components/designer/responsive-card-preview";
 import { CardPreviewActions } from "@/components/cards/card-preview-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -72,26 +72,26 @@ export default async function CardPreviewPage({
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center justify-center gap-6">
-            <div className="space-y-2">
+            <div className="w-full max-w-[340px] space-y-2">
               <p className="font-mono text-xs text-muted-foreground">FRONT</p>
-              <CardCanvas
+              <ResponsiveCardPreview
                 design={card.design.frontDesign as unknown as CardSideDesign}
                 profile={card.profile}
                 qrSvg={card.qrProfile?.qrSvg}
                 widthMm={Number(card.design.cardWidth)}
                 heightMm={Number(card.design.cardHeight)}
-                displayWidthPx={340}
+                maxWidthPx={340}
               />
             </div>
-            <div className="space-y-2">
+            <div className="w-full max-w-[340px] space-y-2">
               <p className="font-mono text-xs text-muted-foreground">BACK</p>
-              <CardCanvas
+              <ResponsiveCardPreview
                 design={card.design.backDesign as unknown as CardSideDesign}
                 profile={card.profile}
                 qrSvg={card.qrProfile?.qrSvg}
                 widthMm={Number(card.design.cardWidth)}
                 heightMm={Number(card.design.cardHeight)}
-                displayWidthPx={340}
+                maxWidthPx={340}
               />
             </div>
           </CardContent>
