@@ -1378,60 +1378,6 @@ export function CardEditor({
               }
             }}
           >
-            {/* Direct Front / Back Workspace Switcher (Desktop & Mobile) */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-xs"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("front");
-                  setActiveSide("front");
-                  setSelectedId(null);
-                }}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  activeSide === "front" && viewMode !== "both"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Page 1 · Front
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("back");
-                  setActiveSide("back");
-                  setSelectedId(null);
-                }}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  activeSide === "back" && viewMode !== "both"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Page 2 · Back (QR)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const nextSide = activeSide === "front" ? "back" : "front";
-                  setViewMode(nextSide);
-                  setActiveSide(nextSide);
-                  setSelectedId(null);
-                }}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
-                title={
-                  activeSide === "front"
-                    ? "Flip to Back Side (QR)"
-                    : "Flip to Front Side"
-                }
-                aria-label="Flip card side"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-              </button>
-            </div>
 
             {(viewMode === "front" || viewMode === "both") && (
               <div
@@ -1964,7 +1910,7 @@ export function CardEditor({
                 className="flex flex-col items-center gap-1 cursor-pointer group"
               >
                 <div
-                  className={`overflow-hidden rounded border transition-all ${
+                  className={`pointer-events-none overflow-hidden rounded border transition-all ${
                     activeSide === "front" && viewMode !== "both"
                       ? "border-primary ring-2 ring-primary/40"
                       : "border-border opacity-80 group-hover:opacity-100"
@@ -1997,7 +1943,7 @@ export function CardEditor({
                 className="flex flex-col items-center gap-1 cursor-pointer group"
               >
                 <div
-                  className={`overflow-hidden rounded border transition-all ${
+                  className={`pointer-events-none overflow-hidden rounded border transition-all ${
                     activeSide === "back" && viewMode !== "both"
                       ? "border-primary ring-2 ring-primary/40"
                       : "border-border opacity-80 group-hover:opacity-100"
