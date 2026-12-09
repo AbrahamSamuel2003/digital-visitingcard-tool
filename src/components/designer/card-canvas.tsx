@@ -36,6 +36,7 @@ interface CardCanvasProps {
   isPinching?: boolean;
   onSelectElement?: (id: string | null) => void;
   onMoveElement?: (id: string, xMm: number, yMm: number) => void;
+  onResizeElement?: (id: string, patch: Partial<CardElement>) => void;
   onDragStart?: () => void;
   onDragEnd?: (moved: boolean) => void;
 }
@@ -185,6 +186,7 @@ export function CardCanvas({
   isPinching = false,
   onSelectElement,
   onMoveElement,
+  onResizeElement,
   onDragStart,
   onDragEnd,
 }: CardCanvasProps) {
@@ -199,6 +201,21 @@ export function CardCanvas({
     origXMm: number;
     origYMm: number;
     moved: boolean;
+  } | null>(null);
+
+  type ResizeCorner = "nw" | "ne" | "sw" | "se";
+  const [resizeState, setResizeState] = useState<{
+    id: string;
+    corner: ResizeCorner;
+    startX: number;
+    startY: number;
+    origXMm: number;
+    origYMm: number;
+    origWidthMm: number;
+    origHeightMm: number;
+    origFontSizePt?: number;
+    isText: boolean;
+    resized: boolean;
   } | null>(null);
 
   const [activeGuides, setActiveGuides] = useState<{
@@ -352,6 +369,106 @@ export function CardCanvas({
     onDragEnd?.(didMove);
   }
 
+  const NON_TEXT_TYPES = new Set([
+    "qrCode",
+    "logo",
+    "iconBadge",
+    "accentBar",
+    "divider",
+    "vectorShape",
+    "imageAsset",
+  ]);
+
+  function handleResizePointerDown(
+    e: React.PointerEvent,
+    el: CardElement,
+    corner: ResizeCorner
+  ) {
+    if (!interactive || isPinching || !onResizeElement) return;
+    e.stopPropagation();
+    onDragStart?.();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setResizeState({
+      id: el.id,
+      corner,
+      startX: e.clientX,
+      startY: e.clientY,
+      origXMm: el.xMm,
+      origYMm: el.yMm,
+      origWidthMm: el.widthMm,
+      origHeightMm: el.heightMm,
+      origFontSizePt: el.fontSizePt ?? 9,
+      isText: !NON_TEXT_TYPES.has(el.type),
+      resized: false,
+    });
+  }
+
+  function handleResizePointerMove(e: React.PointerEvent) {
+    if (!resizeState || !onResizeElement) return;
+    if (isPinching) {
+      setResizeState(null);
+      return;
+    }
+    e.stopPropagation();
+    const dxMm = (e.clientX - resizeState.startX) / pxPerMm;
+    const dyMm = (e.clientY - resizeState.startY) / pxPerMm;
+    const { corner, origXMm, origYMm, origWidthMm, origHeightMm } = resizeState;
+
+    const rawW = corner.includes("e") ? origWidthMm + dxMm : origWidthMm - dxMm;
+    const rawH = corner.includes("s") ? origHeightMm + dyMm : origHeightMm - dyMm;
+    const ratioW = rawW / Math.max(1, origWidthMm);
+    const ratioH = rawH / Math.max(0.5, origHeightMm);
+    const dominantRatio =
+      Math.abs(rawW - origWidthMm) / Math.max(1, origWidthMm) >=
+      Math.abs(rawH - origHeightMm) / Math.max(0.5, origHeightMm)
+        ? ratioW
+        : ratioH;
+
+    const minScale = Math.max(3 / Math.max(1, origWidthMm), 1.5 / Math.max(0.5, origHeightMm));
+    const maxScale = Math.min(widthMm / Math.max(1, origWidthMm), heightMm / Math.max(0.5, origHeightMm));
+    const scale = Math.max(minScale, Math.min(maxScale, dominantRatio));
+
+    const nextW = Number((origWidthMm * scale).toFixed(1));
+    const nextH = Number((origHeightMm * scale).toFixed(1));
+    const nextX = Number(
+      (corner.includes("w") ? origXMm + (origWidthMm - nextW) : origXMm).toFixed(1)
+    );
+    const nextY = Number(
+      (corner.includes("n") ? origYMm + (origHeightMm - nextH) : origYMm).toFixed(1)
+    );
+
+    const patch: Partial<CardElement> = {
+      xMm: nextX,
+      yMm: nextY,
+      widthMm: nextW,
+      heightMm: nextH,
+    };
+    if (resizeState.isText && resizeState.origFontSizePt) {
+      patch.fontSizePt = Math.max(
+        5,
+        Math.min(36, Number((resizeState.origFontSizePt * scale).toFixed(1)))
+      );
+    }
+
+    if (!resizeState.resized && Math.abs(scale - 1) > 0.01) {
+      setResizeState((prev) => (prev ? { ...prev, resized: true } : prev));
+    }
+    onResizeElement(resizeState.id, patch);
+  }
+
+  function handleResizePointerUp(e: React.PointerEvent) {
+    if (!resizeState) return;
+    e.stopPropagation();
+    const didResize = resizeState.resized;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore
+    }
+    setResizeState(null);
+    onDragEnd?.(didResize);
+  }
+
   const fontWeightMap: Record<string, number> = {
     normal: 400,
     medium: 500,
@@ -364,7 +481,10 @@ export function CardCanvas({
   return (
     <div
       ref={containerRef}
-      onClick={() => interactive && onSelectElement?.(null)}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (interactive) onSelectElement?.(null);
+      }}
       className="relative select-none overflow-hidden border border-border shadow-md"
       style={{
         width: `${displayWidthPx}px`,
@@ -576,6 +696,41 @@ export function CardCanvas({
                   align={el.align ?? "left"}
                   letterSpacingEm={el.letterSpacingEm}
                 />
+              )}
+
+              {/* 4 Corner Resize Handles when Selected */}
+              {isSelected && onResizeElement && (
+                <>
+                  {(
+                    [
+                      ["nw", "-top-2 -left-2 cursor-nwse-resize"],
+                      ["ne", "-top-2 -right-2 cursor-nesw-resize"],
+                      ["sw", "-bottom-2 -left-2 cursor-nesw-resize"],
+                      ["se", "-bottom-2 -right-2 cursor-nwse-resize"],
+                    ] as const
+                  ).map(([corner, posClass]) => (
+                    <div
+                      key={corner}
+                      onPointerDown={(e) => handleResizePointerDown(e, el, corner)}
+                      onPointerMove={handleResizePointerMove}
+                      onPointerUp={handleResizePointerUp}
+                      onClick={(e) => e.stopPropagation()}
+                      className={`absolute z-40 flex h-4 w-4 items-center justify-center ${posClass}`}
+                      style={{ touchAction: "none" }}
+                      title="Drag to resize"
+                    >
+                      <span className="h-2.5 w-2.5 rounded-xs border border-blue-600 bg-white shadow-xs" />
+                    </div>
+                  ))}
+
+                  {resizeState?.id === el.id && (
+                    <div className="pointer-events-none absolute -top-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900/90 px-1.5 py-0.5 font-mono text-[9px] font-medium text-white shadow">
+                      {!NON_TEXT_TYPES.has(el.type)
+                        ? `${el.fontSizePt ?? 9}pt`
+                        : `${el.widthMm}×${el.heightMm}mm`}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           );

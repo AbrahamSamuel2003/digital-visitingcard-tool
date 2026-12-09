@@ -158,9 +158,23 @@ export function CardEditor({
   const dragSnapshotRef = useRef<DesignSnapshot | null>(null);
   const lastHistoryAtRef = useRef<number>(0);
 
-  // Mobile two-finger pinch-to-zoom state
+  // Mobile two-finger pinch-to-zoom / element-resize state
   const [isPinching, setIsPinching] = useState(false);
-  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const pinchStartRef = useRef<{
+    dist: number;
+    zoom: number;
+    element?: {
+      id: string;
+      side: CardSide;
+      origWidthMm: number;
+      origHeightMm: number;
+      origXMm: number;
+      origYMm: number;
+      origFontSizePt: number;
+      isText: boolean;
+    };
+    didResize?: boolean;
+  } | null>(null);
   const lastTapRef = useRef<number>(0);
 
   useEffect(() => {
@@ -1190,6 +1204,14 @@ export function CardEditor({
               >
                 <Redo2 className="h-3.5 w-3.5" />
               </button>
+              {selectedElement && (
+                <span className="ml-1 truncate max-w-[130px] rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary">
+                  Pinch:{" "}
+                  {isTextElement
+                    ? `${selectedElement.fontSizePt ?? 9}pt`
+                    : `${selectedElement.widthMm}×${selectedElement.heightMm}mm`}
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -1227,14 +1249,35 @@ export function CardEditor({
           {/* Center Canvas Stage */}
           <div
             className="flex flex-1 flex-col items-center justify-start gap-4 overflow-auto p-4 pb-24 xl:justify-center xl:gap-6 xl:p-8"
+            onClick={() => setSelectedId(null)}
             onTouchStart={(e) => {
               if (e.touches.length === 2) {
                 const dx = e.touches[0].clientX - e.touches[1].clientX;
                 const dy = e.touches[0].clientY - e.touches[1].clientY;
-                pinchStartRef.current = {
-                  dist: Math.hypot(dx, dy) || 1,
-                  zoom,
-                };
+                const dist = Math.hypot(dx, dy) || 1;
+                if (selectedElement) {
+                  dragSnapshotRef.current = {
+                    front: frontDesign,
+                    back: backDesign,
+                  };
+                  pinchStartRef.current = {
+                    dist,
+                    zoom,
+                    element: {
+                      id: selectedElement.id,
+                      side: activeSide,
+                      origWidthMm: selectedElement.widthMm,
+                      origHeightMm: selectedElement.heightMm,
+                      origXMm: selectedElement.xMm,
+                      origYMm: selectedElement.yMm,
+                      origFontSizePt: selectedElement.fontSizePt ?? 9,
+                      isText: isTextElement,
+                    },
+                    didResize: false,
+                  };
+                } else {
+                  pinchStartRef.current = { dist, zoom };
+                }
                 setIsPinching(true);
               } else if (e.touches.length === 1 && e.target === e.currentTarget) {
                 const now = Date.now();
@@ -1250,15 +1293,85 @@ export function CardEditor({
                 const dy = e.touches[0].clientY - e.touches[1].clientY;
                 const dist = Math.hypot(dx, dy);
                 const ratio = dist / pinchStartRef.current.dist;
-                const next = Math.max(
-                  0.75,
-                  Math.min(2.0, Number((pinchStartRef.current.zoom * ratio).toFixed(2)))
-                );
-                setZoom(next);
+
+                const elSnap = pinchStartRef.current.element;
+                if (elSnap) {
+                  const minScale = Math.max(
+                    3 / Math.max(1, elSnap.origWidthMm),
+                    1.5 / Math.max(0.5, elSnap.origHeightMm)
+                  );
+                  const maxScale = Math.min(
+                    widthMm / Math.max(1, elSnap.origWidthMm),
+                    heightMm / Math.max(0.5, elSnap.origHeightMm)
+                  );
+                  const scale = Math.max(minScale, Math.min(maxScale, ratio));
+                  const nextW = Number((elSnap.origWidthMm * scale).toFixed(1));
+                  const nextH = Number((elSnap.origHeightMm * scale).toFixed(1));
+                  const nextX = Math.max(
+                    0,
+                    Math.min(
+                      widthMm - nextW,
+                      Number(
+                        (
+                          elSnap.origXMm -
+                          (nextW - elSnap.origWidthMm) / 2
+                        ).toFixed(1)
+                      )
+                    )
+                  );
+                  const nextY = Math.max(
+                    0,
+                    Math.min(
+                      heightMm - nextH,
+                      Number(
+                        (
+                          elSnap.origYMm -
+                          (nextH - elSnap.origHeightMm) / 2
+                        ).toFixed(1)
+                      )
+                    )
+                  );
+                  const patch: Partial<CardElement> = {
+                    widthMm: nextW,
+                    heightMm: nextH,
+                    xMm: nextX,
+                    yMm: nextY,
+                  };
+                  if (elSnap.isText) {
+                    patch.fontSizePt = Math.max(
+                      5,
+                      Math.min(
+                        36,
+                        Number((elSnap.origFontSizePt * scale).toFixed(1))
+                      )
+                    );
+                  }
+                  if (Math.abs(scale - 1) > 0.01) {
+                    pinchStartRef.current.didResize = true;
+                  }
+                  updateElement(elSnap.id, patch, elSnap.side, {
+                    skipHistory: true,
+                  });
+                } else {
+                  const next = Math.max(
+                    0.75,
+                    Math.min(
+                      2.0,
+                      Number((pinchStartRef.current.zoom * ratio).toFixed(2))
+                    )
+                  );
+                  setZoom(next);
+                }
               }
             }}
             onTouchEnd={(e) => {
               if (e.touches.length < 2) {
+                if (pinchStartRef.current?.didResize && dragSnapshotRef.current) {
+                  const snap = dragSnapshotRef.current;
+                  setUndoStack((prev) => [...prev.slice(-39), snap]);
+                  setRedoStack([]);
+                }
+                dragSnapshotRef.current = null;
                 pinchStartRef.current = null;
                 setIsPinching(false);
               }
@@ -1310,6 +1423,11 @@ export function CardEditor({
                     }}
                     onMoveElement={(id, xMm, yMm) =>
                       updateElement(id, { xMm, yMm }, "front", {
+                        skipHistory: true,
+                      })
+                    }
+                    onResizeElement={(id, patch) =>
+                      updateElement(id, patch, "front", {
                         skipHistory: true,
                       })
                     }
@@ -1367,13 +1485,21 @@ export function CardEditor({
                         skipHistory: true,
                       })
                     }
+                    onResizeElement={(id, patch) =>
+                      updateElement(id, patch, "back", {
+                        skipHistory: true,
+                      })
+                    }
                   />
                 </div>
               </div>
             )}
 
             {/* Same-Screen Live Edit Panel (Mobile & Tablet < xl) */}
-            <div className="w-full max-w-md rounded-xl border border-border bg-card p-3.5 shadow-sm xl:hidden">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-xl border border-border bg-card p-3.5 shadow-sm xl:hidden"
+            >
               {selectedElement ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between border-b border-border pb-2">
