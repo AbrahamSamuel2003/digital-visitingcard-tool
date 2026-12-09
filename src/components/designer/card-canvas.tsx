@@ -482,8 +482,9 @@ export function CardCanvas({
     <div
       ref={containerRef}
       onClick={(e) => {
+        if (!interactive) return;
         e.stopPropagation();
-        if (interactive) onSelectElement?.(null);
+        onSelectElement?.(null);
       }}
       className="relative select-none overflow-hidden border border-border shadow-md"
       style={{
