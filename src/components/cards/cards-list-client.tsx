@@ -11,6 +11,7 @@ import {
   Archive,
   Trash2,
   PlusSquare,
+  Copy,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export function CardsListClient({
   const router = useRouter();
   const [cards, setCards] = useState(initialCards);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   async function updateStatus(
     id: string,
@@ -59,8 +61,27 @@ export function CardsListClient({
     }
   }
 
+  async function duplicateCard(id: string) {
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/cards/${id}/duplicate`, { method: "POST" });
+      if (!res.ok) throw new Error("Failed to duplicate");
+      const data = await res.json();
+      if (data.card) {
+        setCards((prev) => [data.card, ...prev]);
+      }
+      toast.success("Card duplicated");
+      router.refresh();
+    } catch {
+      toast.error("Could not duplicate card");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function deleteCard(id: string) {
     setBusyId(id);
+    setConfirmDeleteId(null);
     try {
       const res = await fetch(`/api/cards/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to delete");
@@ -160,6 +181,16 @@ export function CardsListClient({
                 <Globe className="h-3.5 w-3.5" />
                 {card.status === "PUBLISHED" ? "Unpublish" : "Publish"}
               </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={busyId === card.id}
+                onClick={() => duplicateCard(card.id)}
+                title="Duplicate card"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Duplicate</span>
+              </Button>
               {card.status !== "ARCHIVED" && (
                 <Button
                   variant="ghost"
@@ -171,15 +202,38 @@ export function CardsListClient({
                   <Archive className="h-3.5 w-3.5" />
                 </Button>
               )}
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={busyId === card.id}
-                onClick={() => deleteCard(card.id)}
-                title="Delete card"
-              >
-                <Trash2 className="h-3.5 w-3.5 text-destructive" />
-              </Button>
+              {confirmDeleteId === card.id ? (
+                <div className="flex items-center gap-1 rounded-lg border border-destructive/30 bg-destructive/5 px-1.5 py-0.5">
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="h-7 px-2 text-[11px]"
+                    disabled={busyId === card.id}
+                    onClick={() => deleteCard(card.id)}
+                  >
+                    Confirm Delete
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-[11px]"
+                    disabled={busyId === card.id}
+                    onClick={() => setConfirmDeleteId(null)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={busyId === card.id}
+                  onClick={() => setConfirmDeleteId(card.id)}
+                  title="Delete card"
+                >
+                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -307,6 +307,17 @@ export function CardEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardName, frontDesign, backDesign, widthMm, heightMm, bleedMm]);
 
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (saveState !== "saved") {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [saveState]);
+
   function updateSideDesign(
     updater: (prev: CardSideDesign) => CardSideDesign,
     options?: { skipHistory?: boolean; coalesceMs?: number }
@@ -1868,7 +1879,7 @@ export function CardEditor({
                     <button
                       type="button"
                       onClick={() => setSnapToGrid((s) => !s)}
-                      className={`h-7 rounded border px-2 text-[11px] font-medium cursor-pointer ${
+                      className = {`h-7 rounded border px-2 text-[11px] font-medium cursor-pointer ${
                         snapToGrid
                           ? "border-brand-accent text-brand-accent bg-brand-accent/5"
                           : "border-border text-muted-foreground"

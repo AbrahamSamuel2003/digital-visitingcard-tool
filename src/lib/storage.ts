@@ -24,12 +24,22 @@ export async function saveUploadedImage(
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const filename = `${nanoid(12)}.${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", folder);
 
-  await mkdir(uploadDir, { recursive: true });
-  await writeFile(path.join(uploadDir, filename), buffer);
+  // On Vercel/serverless filesystems public/ is read-only; return a portable data URL
+  if (!process.env.VERCEL) {
+    try {
+      const filename = `${nanoid(12)}.${ext}`;
+      const uploadDir = path.join(process.cwd(), "public", "uploads", folder);
+      await mkdir(uploadDir, { recursive: true });
+      await writeFile(path.join(uploadDir, filename), buffer);
+      return { url: `/uploads/${folder}/${filename}` };
+    } catch {
+      // Fall through to portable data URL if disk write is unavailable
+    }
+  }
 
-  return { url: `/uploads/${folder}/${filename}` };
+  return {
+    url: `data:${file.type};base64,${buffer.toString("base64")}`,
+  };
 }
 

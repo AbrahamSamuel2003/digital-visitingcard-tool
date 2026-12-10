@@ -141,20 +141,49 @@ function drawCropMarks(
 }
 
 async function tryEmbedLocalImage(pdfDoc: PDFDocument, urlPath?: string | null) {
-  if (
-    !urlPath ||
-    (!urlPath.startsWith("/uploads/") && !urlPath.startsWith("/templates/"))
-  ) {
-    return null;
-  }
+  if (!urlPath) return null;
+
   try {
-    const absPath = path.join(process.cwd(), "public", urlPath.slice(1));
-    const bytes = await readFile(absPath);
-    if (urlPath.endsWith(".png")) {
-      return await pdfDoc.embedPng(bytes);
+    if (urlPath.startsWith("data:image/")) {
+      const match = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(urlPath);
+      if (!match) return null;
+      const bytes = Buffer.from(match[2], "base64");
+      return match[1].toLowerCase() === "png"
+        ? await pdfDoc.embedPng(bytes)
+        : await pdfDoc.embedJpg(bytes);
     }
-    if (urlPath.endsWith(".jpg") || urlPath.endsWith(".jpeg")) {
-      return await pdfDoc.embedJpg(bytes);
+
+    if (urlPath.startsWith("https://")) {
+      const res = await fetch(urlPath, { signal: AbortSignal.timeout(5000) });
+      if (!res.ok) return null;
+      const contentType = res.headers.get("content-type") ?? "";
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (contentType.includes("png") || urlPath.toLowerCase().endsWith(".png")) {
+        return await pdfDoc.embedPng(bytes);
+      }
+      if (
+        contentType.includes("jpeg") ||
+        contentType.includes("jpg") ||
+        urlPath.toLowerCase().endsWith(".jpg") ||
+        urlPath.toLowerCase().endsWith(".jpeg")
+      ) {
+        return await pdfDoc.embedJpg(bytes);
+      }
+      return null;
+    }
+
+    if (urlPath.startsWith("/uploads/") || urlPath.startsWith("/templates/")) {
+      const absPath = path.join(process.cwd(), "public", urlPath.slice(1));
+      const bytes = await readFile(absPath);
+      if (urlPath.toLowerCase().endsWith(".png")) {
+        return await pdfDoc.embedPng(bytes);
+      }
+      if (
+        urlPath.toLowerCase().endsWith(".jpg") ||
+        urlPath.toLowerCase().endsWith(".jpeg")
+      ) {
+        return await pdfDoc.embedJpg(bytes);
+      }
     }
   } catch {
     return null;
