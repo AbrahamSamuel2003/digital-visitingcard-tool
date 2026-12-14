@@ -1,7 +1,8 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { auth } from "./auth";
 
-export async function getServerSession() {
+export const getServerSession = cache(async () => {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
@@ -10,5 +11,4 @@ export async function getServerSession() {
   } catch {
     return null;
   }
-}
-
+});

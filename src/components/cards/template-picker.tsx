@@ -41,6 +41,7 @@ export function TemplatePicker({
   const [selectedId, setSelectedId] = useState<string>(templates[0]?.id ?? "");
   const [cardName, setCardName] = useState("My Visiting Card");
   const [creatingId, setCreatingId] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(16);
 
   const selectedTemplate = useMemo(
     () => templates.find((t) => t.id === selectedId) ?? null,
@@ -94,6 +95,11 @@ export function TemplatePicker({
   }
 
   const isCreating = creatingId !== null;
+
+  const visibleTemplates = useMemo(() => {
+    if (search.trim() !== "" || category !== "ALL") return filtered;
+    return filtered.slice(0, visibleCount);
+  }, [filtered, search, category, visibleCount]);
 
   return (
     <form onSubmit={handleCreate} className="space-y-4 sm:space-y-5">
@@ -168,10 +174,15 @@ export function TemplatePicker({
 
       {/* Template Grid */}
       <div className="grid gap-6 md:grid-cols-2">
-        {filtered.map((tpl) => {
+        {visibleTemplates.map((tpl) => {
           const isSelected = tpl.id === selectedId;
           const isThisCreating = creatingId === tpl.id;
-          return (
+          const visibleTemplates = useMemo(() => {
+    if (search.trim() !== "" || category !== "ALL") return filtered;
+    return filtered.slice(0, visibleCount);
+  }, [filtered, search, category, visibleCount]);
+
+  return (
             <div
               key={tpl.id}
               onClick={() => setSelectedId(tpl.id)}
@@ -239,6 +250,20 @@ export function TemplatePicker({
           );
         })}
       </div>
+
+      {search.trim() === "" &&
+        category === "ALL" &&
+        visibleCount < filtered.length && (
+          <div className="flex justify-center pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setVisibleCount((c) => c + 20)}
+            >
+              Show More Templates ({filtered.length - visibleCount} remaining)
+            </Button>
+          </div>
+        )}
 
       {filtered.length === 0 && (
         <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">

@@ -26,7 +26,13 @@ export default async function DashboardPage() {
   const [cards, profileCount] = await Promise.all([
     db.visitingCard.findMany({
       where: { userId },
-      include: { template: true },
+      select: {
+        id: true,
+        cardName: true,
+        publicId: true,
+        status: true,
+        template: { select: { name: true } },
+      },
       orderBy: { updatedAt: "desc" },
     }),
     db.userProfile.count({ where: { userId } }),
