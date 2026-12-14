@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Search } from "lucide-react";
 import { toast } from "sonner";
 import type { CardSideDesign } from "@/types/card-design";
-import {
-  CardCanvas,
-  type CardProfilePreviewData,
-} from "@/components/designer/card-canvas";
+import type { CardProfilePreviewData } from "@/components/designer/card-canvas";
+import { ResponsiveCardPreview } from "@/components/designer/responsive-card-preview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -98,17 +96,19 @@ export function TemplatePicker({
   const isCreating = creatingId !== null;
 
   return (
-    <form onSubmit={handleCreate} className="space-y-5">
-      {/* Sticky Top Action Bar — always accessible while scrolling */}
-      <div className="sticky top-16 z-20 flex flex-col gap-3 rounded-xl border border-border bg-card/95 p-4 shadow-sm backdrop-blur sm:flex-row sm:items-end">
-        <div className="flex-1 space-y-1">
-          <label className="text-xs font-medium text-foreground">
+    <form onSubmit={handleCreate} className="space-y-4 sm:space-y-5">
+      {/* Compact Sticky Top Action Bar — always accessible while scrolling */}
+      <div className="sticky top-16 z-20 flex items-center gap-2 rounded-xl border border-border bg-card/95 p-2.5 shadow-sm backdrop-blur sm:items-end sm:gap-3 sm:p-4">
+        <div className="min-w-0 flex-1 space-y-1">
+          <label className="hidden text-xs font-medium text-foreground sm:block">
             Card Title
           </label>
           <Input
             value={cardName}
             onChange={(e) => setCardName(e.target.value)}
-            placeholder="e.g. Executive Card 2026"
+            placeholder="Card title (e.g. Executive 2026)"
+            aria-label="Card Title"
+            className="h-9 text-xs sm:h-10 sm:text-sm"
             required
           />
         </div>
@@ -122,21 +122,29 @@ export function TemplatePicker({
             </span>
           </div>
         )}
-        <Button type="submit" disabled={isCreating || !selectedId}>
-          {isCreating ? "Creating..." : "Create & Open Designer"}
-          <ArrowRight className="h-4 w-4" />
+        <Button
+          type="submit"
+          size="sm"
+          disabled={isCreating || !selectedId}
+          className="h-9 shrink-0 px-3 sm:h-10 sm:px-4"
+        >
+          <span className="sm:hidden">{isCreating ? "..." : "Create"}</span>
+          <span className="hidden sm:inline">
+            {isCreating ? "Creating..." : "Create & Open Designer"}
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </Button>
       </div>
 
       {/* Search & Category Filter */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer sm:px-3 sm:text-xs ${
                 category === cat
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -207,17 +215,25 @@ export function TemplatePicker({
                 </Button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-3 rounded-lg bg-background p-3">
-                <CardCanvas
-                  design={tpl.frontConfig}
-                  profile={profile}
-                  displayWidthPx={210}
-                />
-                <CardCanvas
-                  design={tpl.backConfig}
-                  profile={profile}
-                  displayWidthPx={210}
-                />
+              <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-background p-2.5 sm:gap-3 sm:p-3">
+                <div className="flex justify-center">
+                  <ResponsiveCardPreview
+                    design={tpl.frontConfig}
+                    profile={profile}
+                    widthMm={89}
+                    heightMm={51}
+                    maxWidthPx={210}
+                  />
+                </div>
+                <div className="flex justify-center">
+                  <ResponsiveCardPreview
+                    design={tpl.backConfig}
+                    profile={profile}
+                    widthMm={89}
+                    heightMm={51}
+                    maxWidthPx={210}
+                  />
+                </div>
               </div>
             </div>
           );
