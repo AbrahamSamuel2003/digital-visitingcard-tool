@@ -106,7 +106,7 @@ export function TemplatePicker({
           <Input
             value={cardName}
             onChange={(e) => setCardName(e.target.value)}
-            placeholder="Card title (e.g. Executive 2026)"
+            placeholder="Enter card title"
             aria-label="Card Title"
             className="h-9 text-xs sm:h-10 sm:text-sm"
             required

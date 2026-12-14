@@ -105,7 +105,7 @@ function ResetPasswordForm() {
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Minimum 8 characters"
+              placeholder="Enter a new password (min. 8 characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -142,7 +142,7 @@ function ResetPasswordForm() {
             id="confirmPassword"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            placeholder="Re-enter your new password"
+            placeholder="Confirm your new password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required

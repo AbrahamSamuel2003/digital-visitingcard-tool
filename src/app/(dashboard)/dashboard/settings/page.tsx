@@ -97,6 +97,7 @@ export default function SettingsPage() {
               </label>
               <PasswordInput
                 autoComplete="current-password"
+                placeholder="Enter your current password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 required
@@ -108,7 +109,7 @@ export default function SettingsPage() {
               </label>
               <PasswordInput
                 autoComplete="new-password"
-                placeholder="Minimum 8 characters"
+                placeholder="Enter a new password (min. 8 characters)"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
@@ -120,6 +121,7 @@ export default function SettingsPage() {
               </label>
               <PasswordInput
                 autoComplete="new-password"
+                placeholder="Confirm your new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required

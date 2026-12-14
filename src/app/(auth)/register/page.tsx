@@ -123,7 +123,7 @@ export default function RegisterPage() {
             id="name"
             type="text"
             autoComplete="name"
-            placeholder="Your name"
+            placeholder="Enter your full name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -149,7 +149,7 @@ export default function RegisterPage() {
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="you@company.com"
+            placeholder="Enter your email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -176,7 +176,7 @@ export default function RegisterPage() {
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Minimum 8 characters"
+              placeholder="Enter a password (min. 8 characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -213,7 +213,7 @@ export default function RegisterPage() {
             id="confirmPassword"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            placeholder="Repeat your password"
+            placeholder="Confirm your password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required

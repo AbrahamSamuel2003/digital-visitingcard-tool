@@ -95,6 +95,57 @@ export function ProfileForm({
     setVisibility((prev) => ({ ...prev, [field]: !(prev[field] ?? true) }));
   }
 
+  async function compressImageForUpload(
+    file: File,
+    kind: "avatar" | "logo"
+  ): Promise<File> {
+    if (file.type === "image/svg+xml") {
+      return file;
+    }
+
+    const bitmap = await createImageBitmap(file);
+    try {
+      const maxDim = 800;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const targetW = Math.max(1, Math.round(bitmap.width * scale));
+      const targetH = Math.max(1, Math.round(bitmap.height * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return file;
+
+      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
+      const preferPng = kind === "logo" && file.type === "image/png";
+      const outType = preferPng ? "image/png" : "image/jpeg";
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, outType, preferPng ? undefined : 0.85)
+      );
+      if (!blob) return file;
+
+      // If PNG logo is still > 900KB, re-encode as WebP/JPEG to stay well under Vercel limits
+      if (preferPng && blob.size > 900 * 1024) {
+        const webpBlob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/webp", 0.88)
+        );
+        if (webpBlob && webpBlob.size < blob.size) {
+          return new File([webpBlob], file.name.replace(/\.[^.]+$/, ".webp"), {
+            type: "image/webp",
+          });
+        }
+      }
+
+      const ext = outType === "image/png" ? "png" : "jpg";
+      return new File([blob], file.name.replace(/\.[^.]+$/, `.${ext}`), {
+        type: outType,
+      });
+    } finally {
+      bitmap.close();
+    }
+  }
+
   async function handleImageUpload(
     file: File | undefined,
     kind: "avatar" | "logo"
@@ -102,14 +153,27 @@ export function ProfileForm({
     if (!file) return;
     setUploading(kind);
     try {
+      const preparedFile = await compressImageForUpload(file, kind).catch(
+        () => file
+      );
+      if (preparedFile.size > 2 * 1024 * 1024) {
+        throw new Error("Image must be 2 MB or smaller.");
+      }
+
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", preparedFile);
       fd.append("kind", kind);
 
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
+      const isJson = res.headers
+        .get("content-type")
+        ?.includes("application/json");
+      const data = isJson ? await res.json() : null;
       if (!res.ok) {
-        throw new Error(data.error ?? "Upload failed");
+        if (res.status === 413) {
+          throw new Error("Image is too large for upload. Please try a smaller file.");
+        }
+        throw new Error(data?.error ?? `Upload failed (${res.status})`);
       }
 
       if (kind === "avatar") {
@@ -259,6 +323,7 @@ export function ProfileForm({
                 Full Name *
               </label>
               <Input
+                placeholder="Enter your full name"
                 value={form.fullName}
                 onChange={(e) => updateField("fullName", e.target.value)}
                 required
@@ -269,7 +334,7 @@ export function ProfileForm({
                 Designation / Role
               </label>
               <Input
-                placeholder="Senior Full Stack Developer"
+                placeholder="Enter your role or designation"
                 value={form.designation}
                 onChange={(e) => updateField("designation", e.target.value)}
               />
@@ -279,7 +344,7 @@ export function ProfileForm({
                 Company Name
               </label>
               <Input
-                placeholder="SS40 NETWORK"
+                placeholder="Enter your company name"
                 value={form.companyName}
                 onChange={(e) => updateField("companyName", e.target.value)}
               />
@@ -289,7 +354,7 @@ export function ProfileForm({
                 Department
               </label>
               <Input
-                placeholder="Engineering"
+                placeholder="Enter your department"
                 value={form.department}
                 onChange={(e) => updateField("department", e.target.value)}
               />
@@ -310,7 +375,7 @@ export function ProfileForm({
             <textarea
               rows={3}
               className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              placeholder="Brief overview of what you do..."
+              placeholder="Enter a short bio about yourself"
               value={form.bio}
               onChange={(e) => updateField("bio", e.target.value)}
             />
@@ -340,7 +405,7 @@ export function ProfileForm({
               />
             </div>
             <Input
-              placeholder="+91 98765 43210"
+              placeholder="Enter your phone number"
               value={form.phone}
               onChange={(e) => updateField("phone", e.target.value)}
             />
@@ -358,7 +423,7 @@ export function ProfileForm({
               />
             </div>
             <Input
-              placeholder="919876543210"
+              placeholder="Enter your WhatsApp number"
               value={form.whatsapp}
               onChange={(e) => updateField("whatsapp", e.target.value)}
             />
@@ -377,7 +442,7 @@ export function ProfileForm({
             </div>
             <Input
               type="email"
-              placeholder="you@company.com"
+              placeholder="Enter your email address"
               value={form.email}
               onChange={(e) => updateField("email", e.target.value)}
             />
@@ -395,7 +460,7 @@ export function ProfileForm({
               />
             </div>
             <Input
-              placeholder="https://example.com"
+              placeholder="Enter your website URL"
               value={form.website}
               onChange={(e) => updateField("website", e.target.value)}
             />
@@ -413,7 +478,7 @@ export function ProfileForm({
               />
             </div>
             <Input
-              placeholder="https://ss40network.com"
+              placeholder="Enter your company URL"
               value={form.companyUrl}
               onChange={(e) => updateField("companyUrl", e.target.value)}
             />
@@ -440,23 +505,23 @@ export function ProfileForm({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                placeholder="Street Address"
+                placeholder="Enter your street address"
                 value={form.address}
                 onChange={(e) => updateField("address", e.target.value)}
                 className="sm:col-span-2"
               />
               <Input
-                placeholder="City"
+                placeholder="Enter your city"
                 value={form.city}
                 onChange={(e) => updateField("city", e.target.value)}
               />
               <Input
-                placeholder="State"
+                placeholder="Enter your state"
                 value={form.state}
                 onChange={(e) => updateField("state", e.target.value)}
               />
               <Input
-                placeholder="Country"
+                placeholder="Enter your country"
                 value={form.country}
                 onChange={(e) => updateField("country", e.target.value)}
               />
@@ -466,10 +531,10 @@ export function ProfileForm({
           <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
             {(
               [
-                ["linkedin", "LinkedIn URL", "https://linkedin.com/in/..."],
-                ["instagram", "Instagram URL", "https://instagram.com/..."],
-                ["facebook", "Facebook URL", "https://facebook.com/..."],
-                ["twitterX", "X (Twitter) URL", "https://x.com/..."],
+                ["linkedin", "LinkedIn URL", "Enter your LinkedIn URL"],
+                ["instagram", "Instagram URL", "Enter your Instagram URL"],
+                ["facebook", "Facebook URL", "Enter your Facebook URL"],
+                ["twitterX", "X (Twitter) URL", "Enter your X (Twitter) URL"],
               ] as const
             ).map(([key, label, placeholder]) => (
               <div key={key} className="space-y-1.5">
