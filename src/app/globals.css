@@ -44,8 +44,8 @@
   --popover: #111827;
   --popover-foreground: #f8fafc;
 
-  --primary: #f8fafc;
-  --primary-foreground: #0f172a;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
   --brand-accent: #3b82f6;
   --brand-accent-foreground: #ffffff;
 
@@ -96,6 +96,34 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Theme Switch View Transitions (Circular Reveal) */
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
 }
 
 body {

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/session";
-import { SignOutButton } from "@/components/dashboard/sign-out-button";
+import { ThemeToggle } from "@/components/dashboard/theme-toggle";
 import { DashboardNav } from "@/components/dashboard/sidebar";
 import { DashboardMain } from "@/components/dashboard/dashboard-main";
 
@@ -25,11 +25,11 @@ async function DashboardGuard({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <span className="hidden text-xs text-muted-foreground sm:inline">
               {session.user.name} · {session.user.email}
             </span>
-            <SignOutButton />
+            <ThemeToggle />
           </div>
         </div>
       </header>
