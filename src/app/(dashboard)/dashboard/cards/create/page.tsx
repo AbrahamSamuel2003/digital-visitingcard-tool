@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/session";
 import { getCachedActiveTemplates } from "@/lib/templates-cache";
@@ -5,10 +6,14 @@ import { TemplatePicker } from "@/components/cards/template-picker";
 
 export default async function CreateCardPage() {
   const session = await getServerSession();
+  if (!session?.user) {
+    redirect("/login");
+  }
+
   const [templates, profile] = await Promise.all([
     getCachedActiveTemplates(),
     db.userProfile.findFirst({
-      where: { userId: session!.user.id },
+      where: { userId: session.user.id },
       orderBy: { createdAt: "asc" },
     }),
   ]);
@@ -29,8 +34,8 @@ export default async function CreateCardPage() {
         templates={templates}
         profile={
           profile ?? {
-            fullName: session!.user.name,
-            email: session!.user.email,
+            fullName: session.user.name,
+            email: session.user.email,
           }
         }
       />

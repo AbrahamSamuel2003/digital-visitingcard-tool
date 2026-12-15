@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/session";
 import { getCachedActiveTemplates } from "@/lib/templates-cache";
@@ -11,11 +11,14 @@ export default async function EditCardPage({
   params: Promise<{ id: string }>;
 }) {
   const session = await getServerSession();
+  if (!session?.user) {
+    redirect("/login");
+  }
   const { id } = await params;
 
   const [card, templateOptions] = await Promise.all([
     db.visitingCard.findFirst({
-      where: { id, userId: session!.user.id },
+      where: { id, userId: session.user.id },
       include: { design: true, qrProfile: true, profile: true },
     }),
     getCachedActiveTemplates(),
