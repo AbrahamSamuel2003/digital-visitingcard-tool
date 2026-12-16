@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { VISIBILITY_FIELDS } from "@/lib/validators/profile";
 
 export interface PublicProfilePayload {
+  cardId: string;
+  ownerId: string;
   publicId: string;
   cardName: string;
   fullName: string;
@@ -62,6 +64,8 @@ export async function getPublishedPublicProfile(
   return {
     status: "ok",
     data: {
+      cardId: card.id,
+      ownerId: card.userId,
       publicId: card.publicId,
       cardName: card.cardName,
       fullName: p.fullName,
