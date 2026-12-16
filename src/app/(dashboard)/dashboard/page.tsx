@@ -1,17 +1,10 @@
 import Link from "next/link";
-import {
-  PlusSquare,
-  UserCircle,
-  ExternalLink,
-  CreditCard,
-  Layers,
-  FileEdit,
-  CheckCircle2,
-} from "lucide-react";
+import { PlusSquare, UserCircle, ExternalLink, Layers, FileEdit, CheckCircle2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardsEmptyIllustration } from "@/components/cards/cards-empty-illustration";
 
 const STATUS_BADGE_STYLES: Record<string, string> = {
   PUBLISHED: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
@@ -157,8 +150,8 @@ export default async function DashboardPage() {
         </CardHeader>
         <CardContent className="p-4 pt-1 sm:p-6 sm:pt-0">
           {cards.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border px-4 py-10 text-center">
-              <CreditCard className="h-8 w-8 text-muted-foreground" />
+            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border px-4 py-8 text-center">
+              <CardsEmptyIllustration />
               <p className="mt-3 text-sm font-medium text-foreground">
                 No visiting cards yet
               </p>

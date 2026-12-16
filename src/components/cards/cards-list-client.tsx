@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CardsEmptyIllustration } from "@/components/cards/cards-empty-illustration";
 
 export interface CardListItem {
   id: string;
@@ -98,8 +99,9 @@ export function CardsListClient({
   if (cards.length === 0) {
     return (
       <Card>
-        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-          <p className="text-base font-semibold text-foreground">
+        <CardContent className="flex flex-col items-center justify-center px-4 py-12 text-center">
+          <CardsEmptyIllustration />
+          <p className="mt-4 text-base font-semibold text-foreground">
             You haven&apos;t created any visiting cards yet
           </p>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
