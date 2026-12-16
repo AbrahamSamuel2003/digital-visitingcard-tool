@@ -13,25 +13,28 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/cards", label: "My Cards", icon: CreditCard, exact: true },
+  { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true, tourId: "overview" },
+  { href: "/dashboard/cards", label: "My Cards", icon: CreditCard, exact: true, tourId: "cards" },
   {
     href: "/dashboard/cards/create",
     label: "Create Card",
     icon: PlusSquare,
     exact: false,
+    tourId: "create",
   },
   {
     href: "/dashboard/profile",
     label: "Profile",
     icon: UserCircle,
     exact: false,
+    tourId: "profile",
   },
   {
     href: "/dashboard/settings",
     label: "Settings",
     icon: Settings,
     exact: false,
+    tourId: "settings",
   },
 ];
 
@@ -61,6 +64,7 @@ export function DashboardNav() {
             <Link
               key={item.href}
               href={item.href}
+              data-tour-module={item.tourId}
               className={cn(
                 "flex rounded-lg font-medium transition-colors",
                 isStudioEditor
@@ -97,6 +101,7 @@ export function DashboardNav() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour-module={item.tourId}
                   className="flex flex-col items-center justify-center gap-1 py-1"
                 >
                   <span
@@ -128,6 +133,7 @@ export function DashboardNav() {
               <Link
                 href="/dashboard/cards/create"
                 aria-label="Create Card"
+                data-tour-module="create"
                 className={cn(
                   "flex h-13 w-13 -translate-y-3.5 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/25 ring-4 ring-background transition-transform active:scale-95",
                   pathname.startsWith("/dashboard/cards/create") &&
@@ -148,6 +154,7 @@ export function DashboardNav() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour-module={item.tourId}
                   className="flex flex-col items-center justify-center gap-1 py-1"
                 >
                   <span

@@ -5,6 +5,7 @@ import { getServerSession } from "@/lib/session";
 import { ThemeToggle } from "@/components/dashboard/theme-toggle";
 import { DashboardNav } from "@/components/dashboard/sidebar";
 import { DashboardMain } from "@/components/dashboard/dashboard-main";
+import { StudioTour } from "@/components/dashboard/studio-tour";
 
 async function DashboardGuard({ children }: { children: React.ReactNode }) {
   const session = await getServerSession();
@@ -38,6 +39,7 @@ async function DashboardGuard({ children }: { children: React.ReactNode }) {
         <DashboardNav />
         <DashboardMain>{children}</DashboardMain>
       </div>
+      <StudioTour userId={session.user.id} />
     </div>
   );
 }

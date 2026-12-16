@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { authClient, useSession } from "@/lib/auth-client";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
+import { REPLAY_TOUR_EVENT } from "@/components/dashboard/studio-tour";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import {
@@ -136,12 +137,20 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Session</CardTitle>
+          <CardTitle className="text-base">Studio Tour &amp; Session</CardTitle>
           <CardDescription>
-            Sign out of your SS40 Card Studio session on this device.
+            Replay the 5-module guided tour or sign out of your session on this
+            device.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => window.dispatchEvent(new Event(REPLAY_TOUR_EVENT))}
+          >
+            Replay Studio Tour
+          </Button>
           <SignOutButton />
         </CardContent>
       </Card>
