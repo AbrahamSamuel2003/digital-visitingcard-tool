@@ -8,12 +8,36 @@ import {
   Globe,
   MapPin,
   MessageCircle,
-  Download,
   Building2,
+  ChevronRight,
 } from "lucide-react";
 import { getPublishedPublicProfile } from "@/lib/public-profile";
 import { getServerSession } from "@/lib/session";
-import { Button } from "@/components/ui/button";
+import {
+  PublicProfileActions,
+  PublicProfileHeaderShare,
+} from "@/components/public/public-profile-controls";
+
+function formatWhatsappNumber(phone: string): string {
+  let digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.length === 10) digits = `91${digits}`;
+  return digits;
+}
+
+function cleanDisplayUrl(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+function getInitials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
 
 async function PublicProfileContent({
   params,
@@ -32,16 +56,22 @@ async function PublicProfileContent({
 
   if (result.status === "unavailable") {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#f1ece1] px-4 text-center text-[#070b18]">
-        <div className="max-w-sm space-y-3 rounded-2xl border border-[#ddd6c7] bg-white p-8 shadow-sm">
-          <h1 className="text-lg font-bold">Profile Currently Unavailable</h1>
+      <div
+        className="flex min-h-dvh flex-col items-center justify-center bg-[#f1ece1] px-5 text-center text-[#070b18]"
+        style={{ fontFamily: "Manrope, system-ui, sans-serif" }}
+      >
+        <div className="max-w-sm space-y-3 rounded-[22px] border border-[#e2dccd] bg-white p-8 shadow-xs">
+          <h1 className="text-lg font-extrabold">
+            Profile Currently Unavailable
+          </h1>
           <p className="text-sm text-[#454b60]">
             This visiting card has been unpublished or archived by its owner.
           </p>
-          <Link href="/" className="inline-block pt-2">
-            <Button variant="outline" size="sm">
-              SS40 Card Studio
-            </Button>
+          <Link
+            href="/"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-[#1f45d8] px-5 text-xs font-extrabold text-white transition-colors hover:bg-[#1736a8]"
+          >
+            SS40 Card Studio
           </Link>
         </div>
       </div>
@@ -51,233 +81,359 @@ async function PublicProfileContent({
   const p = result.data;
   const isOwner = session?.user?.id === p.ownerId;
   const addressParts = [p.address, p.city, p.state, p.country].filter(Boolean);
-  const socials = [
-    { label: "LinkedIn", url: p.linkedin },
-    { label: "Instagram", url: p.instagram },
-    { label: "Facebook", url: p.facebook },
-    { label: "X", url: p.twitterX },
-  ].filter((s): s is { label: string; url: string } => Boolean(s.url));
+  const fullAddress = addressParts.join(", ");
 
-  const cleanWhatsapp = p.whatsapp?.replace(/[^0-9]/g, "");
+  const cleanWhatsapp = p.whatsapp ? formatWhatsappNumber(p.whatsapp) : null;
+  const hasSecondaryCompanyUrl =
+    Boolean(p.companyUrl) &&
+    cleanDisplayUrl(p.companyUrl!) !== cleanDisplayUrl(p.website ?? "");
+
+  const socials = [
+    { label: "LinkedIn", url: p.linkedin, icon: "linkedin" as const },
+    { label: "Instagram", url: p.instagram, icon: "instagram" as const },
+    { label: "Facebook", url: p.facebook, icon: "facebook" as const },
+    { label: "X", url: p.twitterX, icon: "x" as const },
+  ].filter(
+    (s): s is {
+      label: string;
+      url: string;
+      icon: "linkedin" | "instagram" | "facebook" | "x";
+    } => Boolean(s.url)
+  );
+
+  const hasContactRows = Boolean(
+    p.phone || cleanWhatsapp || p.email || p.website || hasSecondaryCompanyUrl
+  );
 
   return (
     <div
-      className="flex min-h-dvh flex-col bg-[#f1ece1] text-[#070b18]"
+      className="min-h-dvh bg-[#f1ece1] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#454b60] md:pb-14"
       style={{ fontFamily: "Manrope, system-ui, sans-serif" }}
     >
-      {/* Full-bleed Royal-to-Navy Banner */}
-      <div
-        className="relative w-full px-4 pt-5 pb-16 text-white sm:pt-7 sm:pb-20"
-        style={{
-          background: "linear-gradient(135deg, #1f45d8 0%, #101a45 100%)",
-        }}
-      >
-        <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+      {/* Royal Blue Header */}
+      <header className="h-[196px] bg-[#1f45d8] px-5 pt-[calc(16px+env(safe-area-inset-top))] md:h-[220px]">
+        <div className="mx-auto flex max-w-[520px] items-center justify-between gap-3">
           {isOwner ? (
             <Link
               href={`/dashboard/cards/${p.cardId}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-white/20"
+              className="inline-flex h-[42px] items-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 text-sm font-bold text-white transition-colors hover:bg-white/25"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-[18px] w-[18px]" />
               <span>Back to Card</span>
             </Link>
           ) : (
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#ffc46b]">
+            <span className="inline-flex h-[42px] items-center rounded-full border border-white/25 bg-white/10 px-4 text-xs font-extrabold uppercase tracking-[0.18em] text-[#ffc46b]">
               SS40 Cards
             </span>
           )}
 
-          {p.companyLogo && (
-            <img
-              src={p.companyLogo}
-              alt={p.companyName ?? "Company"}
-              className="h-8 max-w-[100px] rounded-lg bg-white/95 object-contain px-2 py-1 shadow-xs"
+          <div className="flex items-center gap-2">
+            {p.companyLogo && (
+              <img
+                src={p.companyLogo}
+                alt={p.companyName ?? "Company"}
+                className="h-[42px] max-w-[96px] rounded-full border border-white/30 bg-white/95 object-contain px-3 py-1.5"
+              />
+            )}
+            <PublicProfileHeaderShare
+              fullName={p.fullName}
+              role={p.designation}
             />
-          )}
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content directly on warm ivory canvas (no outer floating card box) */}
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pb-8">
-        {/* Centered Overlapping Avatar + Identity */}
-        <div className="-mt-12 flex flex-col items-center text-center sm:-mt-14">
+      {/* Overlapping Identity Block (relative z-10 prevents banner clipping) */}
+      <section className="relative z-10 mx-auto -mt-[62px] max-w-[520px] px-5 text-center md:-mt-[70px]">
+        <div className="mx-auto grid h-[124px] w-[124px] place-items-center overflow-hidden rounded-full border-[7px] border-[#f1ece1] bg-[#101a45] text-[44px] font-extrabold tracking-[0.02em] text-[#ffc46b]">
           {p.profileImage ? (
             <img
               src={p.profileImage}
               alt={p.fullName}
-              className="h-24 w-24 rounded-full border-4 border-[#f1ece1] bg-white object-cover shadow-md sm:h-28 sm:w-28"
+              className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#f1ece1] bg-[#101a45] text-2xl font-bold text-[#ffc46b] shadow-md sm:h-28 sm:w-28">
-              {p.fullName.slice(0, 2).toUpperCase()}
-            </div>
-          )}
-
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#070b18]">
-            {p.fullName}
-          </h1>
-
-          {p.designation && (
-            <p className="mt-0.5 text-sm font-medium text-[#454b60]">
-              {p.designation}
-            </p>
-          )}
-
-          {(p.companyName || p.department) && (
-            <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1 text-xs font-medium text-[#070b18] ring-1 ring-[#ddd6c7]">
-              <Building2 className="h-3.5 w-3.5 text-[#1f45d8]" />
-              <span>
-                {[p.companyName, p.department].filter(Boolean).join(" · ")}
-              </span>
-            </p>
-          )}
-
-          {p.bio && (
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#454b60]">
-              {p.bio}
-            </p>
+            <span>{getInitials(p.fullName)}</span>
           )}
         </div>
 
+        <h1 className="mt-4 text-[clamp(26px,7.4vw,32px)] font-extrabold leading-[1.15] tracking-[-0.01em] text-[#070b18]">
+          {p.fullName}
+        </h1>
+
+        {p.designation && (
+          <p className="mt-1.5 text-[13px] font-extrabold uppercase tracking-[0.2em] text-[#1f45d8]">
+            {p.designation}
+          </p>
+        )}
+
+        {(p.companyName || p.department) && (
+          <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#e2dccd] bg-white px-3.5 py-1.5 text-[13.5px] font-bold text-[#101a45]">
+            <Building2 className="h-[17px] w-[17px] text-[#1f45d8]" />
+            <span>
+              {[p.companyName, p.department].filter(Boolean).join(" · ")}
+            </span>
+          </div>
+        )}
+
+        {p.bio && (
+          <p className="mx-auto mt-3 max-w-[440px] text-sm leading-relaxed text-[#454b60]">
+            {p.bio}
+          </p>
+        )}
+      </section>
+
+      {/* Main Content */}
+      <main className="mx-auto mt-[22px] max-w-[520px] px-5">
+        <PublicProfileActions
+          publicId={p.publicId}
+          fullName={p.fullName}
+          role={p.designation}
+        />
+
         {/* Contact Rows */}
-        {(p.phone || cleanWhatsapp || p.email || p.website || p.companyUrl) && (
-          <div className="mt-6 space-y-2.5">
-            <h2 className="px-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#454b60]">
-              Contact
-            </h2>
+        {hasContactRows && (
+          <div>
+            <div className="mt-[34px] mb-3 flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#101a45]">
+              <span className="h-[3px] w-[22px] rounded-full bg-[#ffc46b]" />
+              <h2>Contact</h2>
+            </div>
 
-            {p.phone && (
-              <a
-                href={`tel:${p.phone}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ddd6c7] bg-white px-4 py-3 text-sm shadow-2xs transition-colors hover:bg-white/80"
-              >
-                <span className="flex shrink-0 items-center gap-3 font-semibold text-[#070b18]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1f45d8]/10 text-[#1f45d8]">
-                    <Phone className="h-4 w-4" />
+            <div className="grid gap-2.5">
+              {p.phone && (
+                <a
+                  href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}
+                  className="flex items-center gap-3.5 rounded-[20px] border border-[#e2dccd] bg-white px-4 py-3.5 transition-all hover:border-[#1f45d8] active:scale-[0.99]"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#e8edfd] text-[#1f45d8]">
+                    <Phone className="h-[23px] w-[23px]" />
                   </span>
-                  Call Now
-                </span>
-                <span className="min-w-0 truncate text-right font-mono text-xs text-[#454b60]">
-                  {p.phone}
-                </span>
-              </a>
-            )}
+                  <span className="min-w-0 flex-1">
+                    <b className="block text-[15.5px] font-extrabold leading-tight text-[#070b18]">
+                      Call Now
+                    </b>
+                    <span className="block truncate text-[13.5px] text-[#454b60]">
+                      {p.phone}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa0b5]" />
+                </a>
+              )}
 
-            {cleanWhatsapp && (
-              <a
-                href={`https://wa.me/${cleanWhatsapp}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ddd6c7] bg-white px-4 py-3 text-sm shadow-2xs transition-colors hover:bg-white/80"
-              >
-                <span className="flex shrink-0 items-center gap-3 font-semibold text-[#070b18]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0f766e]/10 text-[#0f766e]">
-                    <MessageCircle className="h-4 w-4" />
+              {cleanWhatsapp && (
+                <a
+                  href={`https://wa.me/${cleanWhatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3.5 rounded-[20px] border border-[#e2dccd] bg-white px-4 py-3.5 transition-all hover:border-[#1f45d8] active:scale-[0.99]"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#e1f3ea] text-[#12805a]">
+                    <MessageCircle className="h-[23px] w-[23px]" />
                   </span>
-                  WhatsApp
-                </span>
-                <span className="min-w-0 truncate text-right font-mono text-xs text-[#454b60]">
-                  Message
-                </span>
-              </a>
-            )}
+                  <span className="min-w-0 flex-1">
+                    <b className="block text-[15.5px] font-extrabold leading-tight text-[#070b18]">
+                      WhatsApp
+                    </b>
+                    <span className="block truncate text-[13.5px] text-[#454b60]">
+                      Send a message
+                    </span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa0b5]" />
+                </a>
+              )}
 
-            {p.email && (
-              <a
-                href={`mailto:${p.email}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ddd6c7] bg-white px-4 py-3 text-sm shadow-2xs transition-colors hover:bg-white/80"
-              >
-                <span className="flex shrink-0 items-center gap-3 font-semibold text-[#070b18]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1f45d8]/10 text-[#1f45d8]">
-                    <Mail className="h-4 w-4" />
+              {p.email && (
+                <a
+                  href={`mailto:${p.email}`}
+                  className="flex items-center gap-3.5 rounded-[20px] border border-[#e2dccd] bg-white px-4 py-3.5 transition-all hover:border-[#1f45d8] active:scale-[0.99]"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#e8edfd] text-[#1f45d8]">
+                    <Mail className="h-[23px] w-[23px]" />
                   </span>
-                  Send Email
-                </span>
-                <span className="min-w-0 truncate text-right text-xs text-[#454b60]">
-                  {p.email}
-                </span>
-              </a>
-            )}
+                  <span className="min-w-0 flex-1">
+                    <b className="block text-[15.5px] font-extrabold leading-tight text-[#070b18]">
+                      Send Email
+                    </b>
+                    <span className="block truncate text-[13.5px] text-[#454b60]">
+                      {p.email}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa0b5]" />
+                </a>
+              )}
 
-            {(p.website || p.companyUrl) && (
-              <a
-                href={p.website ?? p.companyUrl ?? "#"}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ddd6c7] bg-white px-4 py-3 text-sm shadow-2xs transition-colors hover:bg-white/80"
-              >
-                <span className="flex shrink-0 items-center gap-3 font-semibold text-[#070b18]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1f45d8]/10 text-[#1f45d8]">
-                    <Globe className="h-4 w-4" />
+              {p.website && (
+                <a
+                  href={p.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3.5 rounded-[20px] border border-[#e2dccd] bg-white px-4 py-3.5 transition-all hover:border-[#1f45d8] active:scale-[0.99]"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#e8edfd] text-[#1f45d8]">
+                    <Globe className="h-[23px] w-[23px]" />
                   </span>
-                  Website
-                </span>
-                <span className="min-w-0 truncate text-right text-xs text-[#454b60]">
-                  {(p.website ?? p.companyUrl ?? "").replace(/^https?:\/\//, "")}
-                </span>
-              </a>
-            )}
+                  <span className="min-w-0 flex-1">
+                    <b className="block text-[15.5px] font-extrabold leading-tight text-[#070b18]">
+                      Website
+                    </b>
+                    <span className="block truncate text-[13.5px] text-[#454b60]">
+                      {cleanDisplayUrl(p.website)}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa0b5]" />
+                </a>
+              )}
+
+              {hasSecondaryCompanyUrl && p.companyUrl && (
+                <a
+                  href={p.companyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3.5 rounded-[20px] border border-[#e2dccd] bg-white px-4 py-3.5 transition-all hover:border-[#1f45d8] active:scale-[0.99]"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#e8edfd] text-[#1f45d8]">
+                    <Building2 className="h-[23px] w-[23px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b className="block text-[15.5px] font-extrabold leading-tight text-[#070b18]">
+                      Company Website
+                    </b>
+                    <span className="block truncate text-[13.5px] text-[#454b60]">
+                      {cleanDisplayUrl(p.companyUrl)}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa0b5]" />
+                </a>
+              )}
+            </div>
           </div>
         )}
 
         {/* Social Profiles */}
         {socials.length > 0 && (
-          <div className="mt-6 space-y-2.5">
-            <h2 className="px-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#454b60]">
-              Social Profiles
-            </h2>
-            <div className="grid grid-cols-2 gap-2">
+          <div>
+            <div className="mt-[34px] mb-3 flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#101a45]">
+              <span className="h-[3px] w-[22px] rounded-full bg-[#ffc46b]" />
+              <h2>Social profiles</h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
               {socials.map((s) => (
                 <a
                   key={s.label}
                   href={s.url}
                   target="_blank"
-                  rel="noreferrer"
-                  className="rounded-xl border border-[#ddd6c7] bg-white px-3 py-2.5 text-center text-xs font-semibold text-[#070b18] transition-colors hover:bg-white/80"
+                  rel="noopener noreferrer"
+                  className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-[#e2dccd] bg-white px-5 pl-4 text-[14.5px] font-extrabold text-[#101a45] transition-colors hover:border-[#1f45d8] hover:bg-[#1f45d8] hover:text-white"
                 >
-                  {s.label}
+                  {s.icon === "linkedin" && (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5 text-[#1f45d8] transition-colors group-hover:text-white"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="4" />
+                      <path d="M8 11v5M8 8v.01M12 16v-5M12 13a2.5 2.5 0 0 1 5 0v3" />
+                    </svg>
+                  )}
+                  {s.icon === "instagram" && (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5 text-[#1f45d8] transition-colors group-hover:text-white"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M17.5 6.5v.01" />
+                    </svg>
+                  )}
+                  {s.icon === "facebook" && (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5 text-[#1f45d8] transition-colors group-hover:text-white"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="4" />
+                      <path d="M15 8h-2a2 2 0 0 0-2 2v11M9 13h6" />
+                    </svg>
+                  )}
+                  {s.icon === "x" && (
+                    <Globe className="h-5 w-5 text-[#1f45d8] transition-colors group-hover:text-white" />
+                  )}
+                  <span>{s.label}</span>
                 </a>
               ))}
             </div>
           </div>
         )}
 
-        {/* Address */}
-        {addressParts.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-[#ddd6c7] bg-white p-4">
-            <h2 className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#454b60]">
-              <MapPin className="h-3.5 w-3.5 text-[#1f45d8]" />
-              Location
-            </h2>
-            <p className="mt-1 break-words text-xs leading-relaxed text-[#454b60]">
-              {addressParts.join(", ")}
-            </p>
+        {/* Location */}
+        {fullAddress && (
+          <div>
+            <div className="mt-[34px] mb-3 flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#101a45]">
+              <span className="h-[3px] w-[22px] rounded-full bg-[#ffc46b]" />
+              <h2>Location</h2>
+            </div>
+
+            <a
+              href={`https://maps.google.com/?q=${encodeURIComponent(fullAddress)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3.5 rounded-[20px] border border-[#e2dccd] bg-white px-4 py-3.5 transition-all hover:border-[#1f45d8] active:scale-[0.99]"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#e8edfd] text-[#1f45d8]">
+                <MapPin className="h-[23px] w-[23px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-[15.5px] font-extrabold leading-tight text-[#070b18]">
+                  Address
+                </b>
+                <span className="block break-words text-[13.5px] leading-snug text-[#454b60]">
+                  {fullAddress}
+                </span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa0b5]" />
+            </a>
           </div>
         )}
 
-        {/* Compact Save Contact Pill at Bottom */}
-        <div className="mt-8 flex justify-center">
-          <a href={`/api/public/card/${p.publicId}/vcard`} download>
-            <Button
-              size="sm"
-              className="h-10 rounded-full bg-[#1f45d8] px-6 text-xs font-bold text-white shadow-sm hover:bg-[#101a45]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Save Contact
-            </Button>
-          </a>
+        {/* Bottom Promo Card */}
+        <div className="mt-[34px] flex flex-wrap items-center justify-between gap-4 rounded-[26px] bg-[#101a45] p-6 text-white">
+          <div>
+            <b className="block text-lg font-extrabold leading-tight">
+              Want a card like this?
+            </b>
+            <span className="text-[13.5px] opacity-80">
+              Design yours in minutes with SS40 Cards.
+            </span>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex h-[46px] items-center rounded-full bg-[#ffc46b] px-[22px] text-[14.5px] font-extrabold text-[#070b18] transition-colors hover:bg-white"
+          >
+            Create yours
+          </Link>
         </div>
-      </main>
 
-      {/* Subtle Footer */}
-      <footer className="py-4 text-center">
-        <Link
-          href="/"
-          className="font-mono text-[11px] text-[#454b60] hover:text-[#070b18]"
-        >
-          Powered by SS40 Cards
-        </Link>
-      </footer>
+        <p className="mt-[22px] text-center text-[12.5px] font-semibold text-[#7b8197]">
+          Digital card by SS40 Cards
+        </p>
+      </main>
     </div>
   );
 }
