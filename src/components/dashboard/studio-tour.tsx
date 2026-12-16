@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   CreditCard,
@@ -11,7 +11,6 @@ import {
   X,
   ArrowRight,
   ArrowLeft,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -20,6 +19,7 @@ export const REPLAY_TOUR_EVENT = "ss40:replay-tour";
 const TOUR_STEPS = [
   {
     module: "overview",
+    href: "/dashboard",
     title: "Overview",
     description:
       "See your total cards, active digital profiles, and jump straight back into your recent visiting cards.",
@@ -27,6 +27,7 @@ const TOUR_STEPS = [
   },
   {
     module: "cards",
+    href: "/dashboard/cards",
     title: "My Cards",
     description:
       "Manage all your visiting cards—edit designs, duplicate layouts, publish live QR links, and download print PDFs.",
@@ -34,6 +35,7 @@ const TOUR_STEPS = [
   },
   {
     module: "create",
+    href: "/dashboard/cards/create",
     title: "Create Card",
     description:
       "Choose from 71 visiting card templates and customize both the Front and Back (QR) sides in the studio.",
@@ -41,6 +43,7 @@ const TOUR_STEPS = [
   },
   {
     module: "profile",
+    href: "/dashboard/profile",
     title: "Profile",
     description:
       "Add your photo, company logo, contact numbers, and social links once—every published QR card updates automatically.",
@@ -48,6 +51,7 @@ const TOUR_STEPS = [
   },
   {
     module: "settings",
+    href: "/dashboard/settings",
     title: "Settings",
     description:
       "Manage your password, replay this tour anytime, or sign out of your SS40 Card Studio session.",
@@ -63,6 +67,7 @@ interface TargetRect {
 }
 
 export function StudioTour({ userId }: { userId: string }) {
+  const router = useRouter();
   const pathname = usePathname();
   const isStudioEditor =
     pathname.startsWith("/dashboard/cards/") && pathname.endsWith("/edit");
@@ -74,34 +79,53 @@ export function StudioTour({ userId }: { userId: string }) {
 
   const storageKey = `ss40-studio-tour-v1:${userId}`;
 
+  function goToStep(nextIndex: number) {
+    const clamped = Math.max(0, Math.min(TOUR_STEPS.length - 1, nextIndex));
+    setStepIndex(clamped);
+    const targetHref = TOUR_STEPS[clamped].href;
+    if (pathname !== targetHref) {
+      router.push(targetHref);
+    }
+  }
+
   useEffect(() => {
     if (isStudioEditor) return;
     try {
       const done = localStorage.getItem(storageKey);
       if (!done) {
-        const timer = setTimeout(() => setOpen(true), 450);
+        const timer = setTimeout(() => {
+          setOpen(true);
+          if (pathname !== "/dashboard") {
+            router.push("/dashboard");
+          }
+        }, 450);
         return () => clearTimeout(timer);
       }
     } catch {
       // Ignore storage access errors
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey, isStudioEditor]);
 
   useEffect(() => {
     const onReplay = () => {
       setStepIndex(0);
       setOpen(true);
+      router.push(TOUR_STEPS[0].href);
     };
     window.addEventListener(REPLAY_TOUR_EVENT, onReplay);
     return () => window.removeEventListener(REPLAY_TOUR_EVENT, onReplay);
-  }, []);
+  }, [router]);
 
-  function completeTour() {
+  function completeTour(returnHome = false) {
     setOpen(false);
     try {
       localStorage.setItem(storageKey, "1");
     } catch {
       // Ignore storage access errors
+    }
+    if (returnHome && pathname !== "/dashboard") {
+      router.push("/dashboard");
     }
   }
 
@@ -142,15 +166,15 @@ export function StudioTour({ userId }: { userId: string }) {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        completeTour();
+        completeTour(false);
       } else if (e.key === "ArrowRight") {
         if (stepIndex < TOUR_STEPS.length - 1) {
-          setStepIndex((i) => i + 1);
+          goToStep(stepIndex + 1);
         } else {
-          completeTour();
+          completeTour(true);
         }
       } else if (e.key === "ArrowLeft" && stepIndex > 0) {
-        setStepIndex((i) => i - 1);
+        goToStep(stepIndex - 1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -186,7 +210,7 @@ export function StudioTour({ userId }: { userId: string }) {
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/55 backdrop-blur-[1px]"
-        onClick={completeTour}
+        onClick={() => completeTour(false)}
       />
 
       {/* Spotlight Ring around Active Navigation Module */}
@@ -208,13 +232,12 @@ export function StudioTour({ userId }: { userId: string }) {
         className="fixed inset-x-4 bottom-20 z-[51] mx-auto w-auto max-w-sm rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl lg:inset-x-auto lg:bottom-auto lg:mx-0 lg:w-[340px]"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-primary">
-            <Sparkles className="h-3 w-3" />
+          <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-primary">
             Step {stepIndex + 1} of {TOUR_STEPS.length}
           </span>
           <button
             type="button"
-            onClick={completeTour}
+            onClick={() => completeTour(false)}
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer"
           >
             <span>Skip Tour</span>
@@ -243,7 +266,7 @@ export function StudioTour({ userId }: { userId: string }) {
               <button
                 key={s.module}
                 type="button"
-                onClick={() => setStepIndex(idx)}
+                onClick={() => goToStep(idx)}
                 aria-label={`Go to ${s.title}`}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
                   idx === stepIndex
@@ -260,7 +283,7 @@ export function StudioTour({ userId }: { userId: string }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setStepIndex((i) => i - 1)}
+                onClick={() => goToStep(stepIndex - 1)}
                 className="h-8 px-2.5 text-xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -272,9 +295,9 @@ export function StudioTour({ userId }: { userId: string }) {
               size="sm"
               onClick={() => {
                 if (isLast) {
-                  completeTour();
+                  completeTour(true);
                 } else {
-                  setStepIndex((i) => i + 1);
+                  goToStep(stepIndex + 1);
                 }
               }}
               className="h-8 px-3 text-xs"

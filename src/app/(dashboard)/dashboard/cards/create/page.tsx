@@ -1,8 +1,18 @@
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/session";
 import { getCachedActiveTemplates } from "@/lib/templates-cache";
 import { TemplatePicker } from "@/components/cards/template-picker";
+
+const TEMPLATE_PREVIEW_PLACEHOLDER = {
+  fullName: "Your Name",
+  designation: "Your Role / Title",
+  companyName: "Your Company Name",
+  phone: "+91 00000 00000",
+  email: "you@company.com",
+  website: "yourwebsite.com",
+  address: "Your Business Address",
+  bio: "Scan the QR code to view my digital profile and save my contact.",
+};
 
 export default async function CreateCardPage() {
   const session = await getServerSession();
@@ -10,13 +20,7 @@ export default async function CreateCardPage() {
     redirect("/login");
   }
 
-  const [templates, profile] = await Promise.all([
-    getCachedActiveTemplates(),
-    db.userProfile.findFirst({
-      where: { userId: session.user.id },
-      orderBy: { createdAt: "asc" },
-    }),
-  ]);
+  const templates = await getCachedActiveTemplates();
 
   return (
     <div className="space-y-6">
@@ -32,12 +36,7 @@ export default async function CreateCardPage() {
 
       <TemplatePicker
         templates={templates}
-        profile={
-          profile ?? {
-            fullName: session.user.name,
-            email: session.user.email,
-          }
-        }
+        profile={TEMPLATE_PREVIEW_PLACEHOLDER}
       />
     </div>
   );

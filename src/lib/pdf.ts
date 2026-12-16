@@ -32,21 +32,21 @@ function resolvePdfText(
   if (el.text !== undefined && el.text !== "") return el.text;
   switch (el.type) {
     case "fullName":
-      return profile.fullName || "Abraham Samuel";
+      return profile.fullName || "Your Name";
     case "designation":
-      return profile.designation || "Full Stack Developer";
+      return profile.designation || "Your Role / Title";
     case "companyName":
-      return profile.companyName || "SS40 NETWORK";
+      return profile.companyName || "Your Company Name";
     case "phone":
-      return profile.phone || "+91 98765 43210";
+      return profile.phone || "+91 00000 00000";
     case "email":
       return profile.email || "you@company.com";
     case "website":
-      return profile.website || "ss40network.com";
+      return profile.website || "yourwebsite.com";
     case "address":
       return (
         [profile.address, profile.city].filter(Boolean).join(", ") ||
-        "Business Address"
+        "Your Business Address"
       );
     case "bio":
       return (
