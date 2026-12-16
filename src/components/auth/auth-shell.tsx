@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Ss40Logo } from "@/components/brand/ss40-logo";
 import {
   AnimatePresence,
   MotionConfig,
@@ -34,9 +35,10 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <div className="relative z-10 flex items-center justify-between">
             <Link
               href="/"
-              className="text-base font-bold tracking-[0.02em] text-white lg:text-lg"
+              className="inline-flex items-center gap-2.5 text-base font-bold tracking-[0.02em] text-white lg:text-lg"
             >
-              SS40 Cards
+              <Ss40Logo className="h-7 w-7 rounded-lg shadow-xs lg:h-8 lg:w-8" />
+              <span>SS40 Cards</span>
             </Link>
             <Link
               href="/"

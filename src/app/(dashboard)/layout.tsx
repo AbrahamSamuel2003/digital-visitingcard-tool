@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/dashboard/theme-toggle";
 import { DashboardNav } from "@/components/dashboard/sidebar";
 import { DashboardMain } from "@/components/dashboard/dashboard-main";
 import { StudioTour } from "@/components/dashboard/studio-tour";
+import { Ss40Logo } from "@/components/brand/ss40-logo";
 
 async function DashboardGuard({ children }: { children: React.ReactNode }) {
   const session = await getServerSession();
@@ -18,9 +19,7 @@ async function DashboardGuard({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md">
         <div className="flex h-16 items-center justify-between px-4 sm:px-6">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#101a45] text-xs font-bold text-[#ffc46b] shadow-xs">
-              S40
-            </div>
+            <Ss40Logo className="h-8 w-8 rounded-lg shadow-xs" />
             <span className="text-sm font-bold tracking-tight text-foreground">
               SS40 Card Studio
             </span>
