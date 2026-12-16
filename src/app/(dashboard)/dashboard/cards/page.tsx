@@ -1,8 +1,5 @@
-import Link from "next/link";
-import { PlusSquare } from "lucide-react";
 import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/session";
-import { Button } from "@/components/ui/button";
 import {
   CardsListClient,
   type CardListItem,
@@ -28,22 +25,14 @@ export default async function MyCardsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            My Visiting Cards
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Edit designs, manage publication status, and download dynamic QR
-            codes.
-          </p>
-        </div>
-        <Link href="/dashboard/cards/create">
-          <Button>
-            <PlusSquare className="h-4 w-4" />
-            Create New Card
-          </Button>
-        </Link>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          My Visiting Cards
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Edit designs, manage publication status, and download dynamic QR
+          codes.
+        </p>
       </div>
 
       <CardsListClient initialCards={cards} />
