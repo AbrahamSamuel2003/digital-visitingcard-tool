@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Search } from "lucide-react";
 import { toast } from "sonner";
 import type { CardSideDesign } from "@/types/card-design";
-import type { CardProfilePreviewData } from "@/components/designer/card-canvas";
-import { ResponsiveCardPreview } from "@/components/designer/responsive-card-preview";
+import {
+  CardCanvas,
+  type CardProfilePreviewData,
+} from "@/components/designer/card-canvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -28,6 +30,86 @@ const CATEGORIES = [
   "PERSONAL_BRANDING",
 ] as const;
 
+function LazyTemplatePreview({
+  frontConfig,
+  backConfig,
+  profile,
+  previewWidthPx,
+}: {
+  frontConfig: CardSideDesign;
+  backConfig: CardSideDesign;
+  profile: CardProfilePreviewData;
+  previewWidthPx: number;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [isNear, setIsNear] = useState(false);
+
+  useEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setIsNear(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsNear(entry.isIntersecting);
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const previewHeightPx = Math.round((previewWidthPx * 51) / 89);
+
+  return (
+    <div
+      ref={hostRef}
+      className="grid grid-cols-2 gap-2.5 rounded-lg bg-background p-2.5 sm:gap-3 sm:p-3"
+    >
+      {isNear ? (
+        <>
+          <div className="flex justify-center">
+            <CardCanvas
+              design={frontConfig}
+              profile={profile}
+              displayWidthPx={previewWidthPx}
+            />
+          </div>
+          <div className="flex justify-center">
+            <CardCanvas
+              design={backConfig}
+              profile={profile}
+              displayWidthPx={previewWidthPx}
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex justify-center">
+            <div
+              className="rounded-md border border-border/60 bg-secondary/50"
+              style={{ width: `${previewWidthPx}px`, height: `${previewHeightPx}px` }}
+            />
+          </div>
+          <div className="flex justify-center">
+            <div
+              className="rounded-md border border-border/60 bg-secondary/50"
+              style={{ width: `${previewWidthPx}px`, height: `${previewHeightPx}px` }}
+            />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function TemplatePicker({
   templates,
   profile,
@@ -36,12 +118,31 @@ export function TemplatePicker({
   profile: CardProfilePreviewData;
 }) {
   const router = useRouter();
+  const gridRef = useRef<HTMLDivElement>(null);
   const [category, setCategory] = useState<string>("ALL");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string>(templates[0]?.id ?? "");
   const [cardName, setCardName] = useState("My Visiting Card");
   const [creatingId, setCreatingId] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(16);
+  const [previewWidthPx, setPreviewWidthPx] = useState(190);
+
+  // Measure the single grid container once + on resize instead of 142 ResizeObservers
+  useEffect(() => {
+    const updateWidth = () => {
+      const grid = gridRef.current;
+      if (!grid) return;
+      const isTwoCols = window.innerWidth >= 768;
+      const colWidth = isTwoCols
+        ? (grid.clientWidth - 24) / 2
+        : grid.clientWidth;
+      const innerWidth = colWidth - (window.innerWidth >= 640 ? 56 : 52);
+      const next = Math.max(118, Math.min(210, Math.floor(innerWidth / 2)));
+      setPreviewWidthPx(next);
+    };
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
 
   const selectedTemplate = useMemo(
     () => templates.find((t) => t.id === selectedId) ?? null,
@@ -95,11 +196,6 @@ export function TemplatePicker({
   }
 
   const isCreating = creatingId !== null;
-
-  const visibleTemplates = useMemo(() => {
-    if (search.trim() !== "" || category !== "ALL") return filtered;
-    return filtered.slice(0, visibleCount);
-  }, [filtered, search, category, visibleCount]);
 
   return (
     <form onSubmit={handleCreate} className="space-y-4 sm:space-y-5">
@@ -172,17 +268,12 @@ export function TemplatePicker({
         </div>
       </div>
 
-      {/* Template Grid */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {visibleTemplates.map((tpl) => {
+      {/* Template Grid — Shows all matching templates with viewport-virtualized previews */}
+      <div ref={gridRef} className="grid gap-6 md:grid-cols-2">
+        {filtered.map((tpl) => {
           const isSelected = tpl.id === selectedId;
           const isThisCreating = creatingId === tpl.id;
-          const visibleTemplates = useMemo(() => {
-    if (search.trim() !== "" || category !== "ALL") return filtered;
-    return filtered.slice(0, visibleCount);
-  }, [filtered, search, category, visibleCount]);
-
-  return (
+          return (
             <div
               key={tpl.id}
               onClick={() => setSelectedId(tpl.id)}
@@ -226,44 +317,16 @@ export function TemplatePicker({
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-background p-2.5 sm:gap-3 sm:p-3">
-                <div className="flex justify-center">
-                  <ResponsiveCardPreview
-                    design={tpl.frontConfig}
-                    profile={profile}
-                    widthMm={89}
-                    heightMm={51}
-                    maxWidthPx={210}
-                  />
-                </div>
-                <div className="flex justify-center">
-                  <ResponsiveCardPreview
-                    design={tpl.backConfig}
-                    profile={profile}
-                    widthMm={89}
-                    heightMm={51}
-                    maxWidthPx={210}
-                  />
-                </div>
-              </div>
+              <LazyTemplatePreview
+                frontConfig={tpl.frontConfig}
+                backConfig={tpl.backConfig}
+                profile={profile}
+                previewWidthPx={previewWidthPx}
+              />
             </div>
           );
         })}
       </div>
-
-      {search.trim() === "" &&
-        category === "ALL" &&
-        visibleCount < filtered.length && (
-          <div className="flex justify-center pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setVisibleCount((c) => c + 20)}
-            >
-              Show More Templates ({filtered.length - visibleCount} remaining)
-            </Button>
-          </div>
-        )}
 
       {filtered.length === 0 && (
         <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">

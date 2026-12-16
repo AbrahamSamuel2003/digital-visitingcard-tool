@@ -142,7 +142,12 @@ function AutoFitText({
         node.style.fontSize = `${size}px`;
       }
     } else {
-      while (node.scrollHeight > node.clientHeight + 0.5 && size > minSize) {
+      let iter = 0;
+      while (
+        node.scrollHeight > node.clientHeight + 0.5 &&
+        size > minSize &&
+        iter++ < 40
+      ) {
         size = Math.max(minSize, size - 0.5);
         node.style.fontSize = `${size}px`;
       }
@@ -565,6 +570,8 @@ export function CardCanvas({
                 <img
                   src={el.imageUrl}
                   alt={el.label}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                   style={{
                     borderRadius: el.borderRadiusMm
@@ -650,6 +657,8 @@ export function CardCanvas({
                   <img
                     src={profile.profileImage}
                     alt="Profile"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                     style={{
                       borderRadius: el.borderRadiusMm
@@ -675,6 +684,8 @@ export function CardCanvas({
                   <img
                     src={profile.companyLogo}
                     alt="Logo"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-contain"
                     draggable={false}
                   />
