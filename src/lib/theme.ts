@@ -58,13 +58,15 @@ export async function toggleThemeWithTransition(
 
   const transitionId = ++activeTransitionId;
   const { x, y } = resolveOrigin(event);
-  const endRadius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  );
+  const vw = Math.max(window.innerWidth, document.documentElement.clientWidth);
+  const vh = Math.max(window.innerHeight, document.documentElement.clientHeight);
+  const endRadius =
+    Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * 1.05;
+
+  // Disable CSS transitions & backdrop-blur before capturing the old snapshot
+  document.documentElement.classList.add("theme-transitioning");
 
   const transition = doc.startViewTransition(() => {
-    document.documentElement.classList.add("theme-transitioning");
     flushSync(() => {
       applyTheme();
     });
@@ -72,7 +74,7 @@ export async function toggleThemeWithTransition(
 
   try {
     await transition.ready;
-    document.documentElement.animate(
+    const anim = document.documentElement.animate(
       {
         clipPath: [
           `circle(0px at ${x}px ${y}px)`,
@@ -80,12 +82,13 @@ export async function toggleThemeWithTransition(
         ],
       },
       {
-        duration: 500,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: 420,
+        easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        fill: "forwards",
         pseudoElement: "::view-transition-new(root)",
       }
     );
-    await transition.finished;
+    await Promise.all([anim.finished, transition.finished]);
   } catch {
     // Ignore AbortError if a rapid second click cancels the active view transition.
   } finally {
@@ -94,4 +97,3 @@ export async function toggleThemeWithTransition(
     }
   }
 }
-

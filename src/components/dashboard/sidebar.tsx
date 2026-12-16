@@ -102,23 +102,27 @@ export function DashboardNav() {
                   key={item.href}
                   href={item.href}
                   data-tour-module={item.tourId}
-                  className="flex flex-col items-center justify-center gap-1 py-1"
+                  className="relative flex h-full flex-col items-center justify-center gap-1"
                 >
                   <span
                     className={cn(
-                      "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                      "absolute top-0 h-[2.5px] w-6 rounded-full transition-all",
+                      active ? "bg-primary opacity-100" : "opacity-0"
+                    )}
+                  />
+                  <Icon
+                    className={cn(
+                      "h-[18px] w-[18px] transition-colors",
                       active
-                        ? "bg-blue-50 text-blue-600"
+                        ? "text-primary stroke-[2.3]"
                         : "text-muted-foreground"
                     )}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
+                  />
                   <span
                     className={cn(
-                      "text-[10px] leading-none",
+                      "text-[10px] leading-none transition-colors",
                       active
-                        ? "font-semibold text-blue-600"
+                        ? "font-bold text-primary"
                         : "font-medium text-muted-foreground"
                     )}
                   >
@@ -155,23 +159,27 @@ export function DashboardNav() {
                   key={item.href}
                   href={item.href}
                   data-tour-module={item.tourId}
-                  className="flex flex-col items-center justify-center gap-1 py-1"
+                  className="relative flex h-full flex-col items-center justify-center gap-1"
                 >
                   <span
                     className={cn(
-                      "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                      "absolute top-0 h-[2.5px] w-6 rounded-full transition-all",
+                      active ? "bg-primary opacity-100" : "opacity-0"
+                    )}
+                  />
+                  <Icon
+                    className={cn(
+                      "h-[18px] w-[18px] transition-colors",
                       active
-                        ? "bg-blue-50 text-blue-600"
+                        ? "text-primary stroke-[2.3]"
                         : "text-muted-foreground"
                     )}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
+                  />
                   <span
                     className={cn(
-                      "text-[10px] leading-none",
+                      "text-[10px] leading-none transition-colors",
                       active
-                        ? "font-semibold text-blue-600"
+                        ? "font-bold text-primary"
                         : "font-medium text-muted-foreground"
                     )}
                   >
