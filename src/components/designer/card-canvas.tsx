@@ -491,7 +491,9 @@ export function CardCanvas({
         e.stopPropagation();
         onSelectElement?.(null);
       }}
-      className="relative select-none overflow-hidden border border-border shadow-md"
+      className={`relative select-none overflow-hidden border border-border shadow-md ${
+        interactive ? "" : "pointer-events-none"
+      }`}
       style={{
         width: `${displayWidthPx}px`,
         height: `${displayHeightPx}px`,
@@ -547,7 +549,7 @@ export function CardCanvas({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onClick={(e) => {
-                if (!isBgShape) e.stopPropagation();
+                if (interactive && !isBgShape) e.stopPropagation();
               }}
               style={{
                 position: "absolute",
@@ -555,7 +557,7 @@ export function CardCanvas({
                 top: `${top}px`,
                 width: `${width}px`,
                 height: `${height}px`,
-                pointerEvents: isBgShape ? "none" : "auto",
+                pointerEvents: !interactive || isBgShape ? "none" : "auto",
                 touchAction: interactive && !isBgShape ? "none" : undefined,
                 cursor: interactive && !isBgShape ? "move" : "default",
                 outline: isSelected ? "1.5px solid #2563EB" : "none",
