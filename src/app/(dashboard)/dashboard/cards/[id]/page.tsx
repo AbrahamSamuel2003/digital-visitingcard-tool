@@ -62,6 +62,17 @@ export default async function CardPreviewPage({
         cardId={card.id}
         publicUrl={publicUrl}
         initialStatus={card.status}
+        exportPayload={{
+          cardId: card.id,
+          cardName: card.cardName,
+          frontDesign: card.design.frontDesign as unknown as CardSideDesign,
+          backDesign: card.design.backDesign as unknown as CardSideDesign,
+          profile: card.profile,
+          qrSvg: card.qrProfile?.qrSvg,
+          widthMm: Number(card.design.cardWidth),
+          heightMm: Number(card.design.cardHeight),
+          bleedMm: Number(card.design.bleedMm),
+        }}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">

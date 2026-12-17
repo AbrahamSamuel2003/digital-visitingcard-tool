@@ -52,6 +52,7 @@ import {
   type CardProfilePreviewData,
 } from "@/components/designer/card-canvas";
 import { ColorControl } from "@/components/designer/color-control";
+import { useCardPdfExport } from "@/components/designer/export-card-pdf";
 import type { TemplateOption } from "@/components/cards/template-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -238,6 +239,7 @@ export function CardEditor({
     "saved"
   );
   const isFirstRender = useRef(true);
+  const { exporting, exportCardPdf, exportStage } = useCardPdfExport();
 
   const activeDesign = activeSide === "front" ? frontDesign : backDesign;
   const setActiveDesign =
@@ -569,17 +571,38 @@ export function CardEditor({
               <span className="hidden lg:inline">QR</span>
             </Button>
           </Link>
-          <a href={`/api/export/${cardId}`} download>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 px-2 sm:px-2.5 text-xs"
-              aria-label="Export PDF"
-            >
-              <FileDown className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">PDF</span>
-            </Button>
-          </a>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 px-2 sm:px-2.5 text-xs"
+            disabled={exporting}
+            onClick={() =>
+              void exportCardPdf(
+                {
+                  cardId,
+                  cardName,
+                  frontDesign,
+                  backDesign,
+                  profile,
+                  qrSvg,
+                  widthMm,
+                  heightMm,
+                  bleedMm,
+                },
+                async () => {
+                  if (saveState !== "saved") {
+                    await persistDesign(true);
+                  }
+                }
+              )
+            }
+            aria-label="Export PDF"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">
+              {exporting ? "Exporting..." : "PDF"}
+            </span>
+          </Button>
           <Button
             variant={inspectorOpen ? "secondary" : "outline"}
             size="sm"
@@ -2926,6 +2949,7 @@ export function CardEditor({
           </div>
         </div>
       )}
+      {exportStage}
     </div>
   );
 }

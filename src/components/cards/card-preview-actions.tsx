@@ -4,21 +4,28 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Check, Globe, ExternalLink, Download, FileDown } from "lucide-react";
 import { toast } from "sonner";
+import {
+  useCardPdfExport,
+  type CardPdfExportPayload,
+} from "@/components/designer/export-card-pdf";
 import { Button } from "@/components/ui/button";
 
 export function CardPreviewActions({
   cardId,
   publicUrl,
   initialStatus,
+  exportPayload,
 }: {
   cardId: string;
   publicUrl: string;
   initialStatus: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  exportPayload?: CardPdfExportPayload;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState(initialStatus);
   const [publishing, setPublishing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { exporting, exportCardPdf, exportStage } = useCardPdfExport();
 
   async function copyUrl() {
     try {
@@ -70,13 +77,27 @@ export function CardPreviewActions({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-      <a href={`/api/export/${cardId}`} download className="w-full sm:w-auto">
-        <Button variant="default" size="sm" className="w-full sm:w-auto">
-          <FileDown className="h-3.5 w-3.5 shrink-0" />
-          <span>Download Print PDF</span>
-        </Button>
-      </a>
+    <>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        {exportPayload ? (
+          <Button
+            variant="default"
+            size="sm"
+            disabled={exporting}
+            onClick={() => void exportCardPdf(exportPayload)}
+            className="w-full sm:w-auto"
+          >
+            <FileDown className="h-3.5 w-3.5 shrink-0" />
+            <span>{exporting ? "Exporting..." : "Download Print PDF"}</span>
+          </Button>
+        ) : (
+          <a href={`/api/export/${cardId}`} download className="w-full sm:w-auto">
+            <Button variant="default" size="sm" className="w-full sm:w-auto">
+              <FileDown className="h-3.5 w-3.5 shrink-0" />
+              <span>Download Print PDF</span>
+            </Button>
+          </a>
+        )}
 
       <Button
         variant={status === "PUBLISHED" ? "secondary" : "default"}
@@ -134,16 +155,18 @@ export function CardPreviewActions({
         </Button>
       </a>
 
-      <a
-        href={`/api/qr/${cardId}?format=png`}
-        download
-        className="w-full sm:w-auto"
-      >
-        <Button variant="outline" size="sm" className="w-full sm:w-auto">
-          <Download className="h-3.5 w-3.5 shrink-0" />
-          <span>QR PNG</span>
-        </Button>
-      </a>
-    </div>
+        <a
+          href={`/api/qr/${cardId}?format=png`}
+          download
+          className="w-full sm:w-auto"
+        >
+          <Button variant="outline" size="sm" className="w-full sm:w-auto">
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span>QR PNG</span>
+          </Button>
+        </a>
+      </div>
+      {exportStage}
+    </>
   );
 }
