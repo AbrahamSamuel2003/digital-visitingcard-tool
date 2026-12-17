@@ -238,6 +238,7 @@ h1, h2, h3, h4, h5, h6 {
   inset: 0;
   background: #f1ece1;
   clip-path: circle(0 at 50% 55%);
+  pointer-events: none;
 }
 
 .story-giant {
@@ -260,7 +261,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .story-intro {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   left: 5vw;
   right: 5vw;
   bottom: 4%;
@@ -356,6 +357,7 @@ h1, h2, h3, h4, h5, h6 {
   text-align: center;
   box-shadow: 0 40px 70px -20px rgba(0, 0, 0, 0.45);
   opacity: 0;
+  pointer-events: none;
 }
 
 @media (max-width: 800px) {
