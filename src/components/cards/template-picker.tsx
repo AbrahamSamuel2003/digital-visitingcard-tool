@@ -71,18 +71,18 @@ function LazyTemplatePreview({
   return (
     <div
       ref={hostRef}
-      className="grid grid-cols-2 gap-2.5 rounded-lg bg-background p-2.5 sm:gap-3 sm:p-3"
+      className="grid w-full min-w-0 grid-cols-2 items-center justify-items-center gap-2.5 overflow-hidden rounded-lg bg-background p-2.5 sm:gap-3 sm:p-3"
     >
       {isNear ? (
         <>
-          <div className="flex justify-center">
+          <div className="pointer-events-none flex select-none justify-center">
             <CardCanvas
               design={frontConfig}
               profile={profile}
               displayWidthPx={previewWidthPx}
             />
           </div>
-          <div className="flex justify-center">
+          <div className="pointer-events-none flex select-none justify-center">
             <CardCanvas
               design={backConfig}
               profile={profile}
@@ -92,13 +92,13 @@ function LazyTemplatePreview({
         </>
       ) : (
         <>
-          <div className="flex justify-center">
+          <div className="pointer-events-none flex select-none justify-center">
             <div
               className="rounded-md border border-border/60 bg-secondary/50"
               style={{ width: `${previewWidthPx}px`, height: `${previewHeightPx}px` }}
             />
           </div>
-          <div className="flex justify-center">
+          <div className="pointer-events-none flex select-none justify-center">
             <div
               className="rounded-md border border-border/60 bg-secondary/50"
               style={{ width: `${previewWidthPx}px`, height: `${previewHeightPx}px` }}
@@ -124,24 +124,42 @@ export function TemplatePicker({
   const [selectedId, setSelectedId] = useState<string>(templates[0]?.id ?? "");
   const [cardName, setCardName] = useState("My Visiting Card");
   const [creatingId, setCreatingId] = useState<string | null>(null);
-  const [previewWidthPx, setPreviewWidthPx] = useState(190);
+  const [previewWidthPx, setPreviewWidthPx] = useState(128);
 
   // Measure the single grid container once + on resize instead of 142 ResizeObservers
   useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
     const updateWidth = () => {
-      const grid = gridRef.current;
-      if (!grid) return;
+      const viewportSafeWidth = Math.max(
+        260,
+        document.documentElement.clientWidth - (window.innerWidth >= 640 ? 48 : 32)
+      );
+      const measuredWidth =
+        grid.clientWidth > 0
+          ? Math.min(grid.clientWidth, viewportSafeWidth)
+          : viewportSafeWidth;
       const isTwoCols = window.innerWidth >= 768;
-      const colWidth = isTwoCols
-        ? (grid.clientWidth - 24) / 2
-        : grid.clientWidth;
-      const innerWidth = colWidth - (window.innerWidth >= 640 ? 56 : 52);
-      const next = Math.max(118, Math.min(210, Math.floor(innerWidth / 2)));
+      const colWidth = isTwoCols ? (measuredWidth - 24) / 2 : measuredWidth;
+      // Subtract card padding (p-3/p-4), preview container padding (p-2.5/p-3), and gap
+      const chromeWidth = window.innerWidth >= 640 ? 68 : 58;
+      const innerWidth = colWidth - chromeWidth;
+      const next = Math.max(110, Math.min(210, Math.floor(innerWidth / 2)));
       setPreviewWidthPx(next);
     };
+
     updateWidth();
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateWidth)
+        : null;
+    ro?.observe(grid);
     window.addEventListener("resize", updateWidth);
-    return () => window.removeEventListener("resize", updateWidth);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateWidth);
+    };
   }, []);
 
   const selectedTemplate = useMemo(
@@ -210,9 +228,17 @@ export function TemplatePicker({
             onChange={(e) => setCardName(e.target.value)}
             placeholder="Enter card title"
             aria-label="Card Title"
-            className="h-9 text-xs sm:h-10 sm:text-sm"
+            className="h-9 text-base sm:h-10 sm:text-sm"
             required
           />
+          {selectedTemplate && (
+            <p className="truncate px-1 text-[11px] text-muted-foreground md:hidden">
+              Template:{" "}
+              <span className="font-semibold text-foreground">
+                {selectedTemplate.name}
+              </span>
+            </p>
+          )}
         </div>
         {selectedTemplate && (
           <div className="hidden flex-col justify-center px-2 text-right md:flex">
@@ -263,13 +289,13 @@ export function TemplatePicker({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search templates..."
-            className="pl-9"
+            className="pl-9 text-base sm:text-sm"
           />
         </div>
       </div>
 
       {/* Template Grid — Shows all matching templates with viewport-virtualized previews */}
-      <div ref={gridRef} className="grid gap-6 md:grid-cols-2">
+      <div ref={gridRef} className="grid w-full min-w-0 gap-4 sm:gap-6 md:grid-cols-2">
         {filtered.map((tpl) => {
           const isSelected = tpl.id === selectedId;
           const isThisCreating = creatingId === tpl.id;
@@ -277,7 +303,8 @@ export function TemplatePicker({
             <div
               key={tpl.id}
               onClick={() => setSelectedId(tpl.id)}
-              className={`group cursor-pointer rounded-xl border p-4 transition-all ${
+              aria-pressed={isSelected}
+              className={`group w-full min-w-0 cursor-pointer overflow-hidden rounded-xl border p-3 transition-all sm:p-4 ${
                 isSelected
                   ? "border-brand-accent bg-card ring-2 ring-brand-accent/30"
                   : "border-border bg-card hover:border-foreground/30"
