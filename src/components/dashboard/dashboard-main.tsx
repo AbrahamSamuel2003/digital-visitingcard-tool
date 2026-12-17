@@ -13,7 +13,7 @@ export function DashboardMain({ children }: { children: React.ReactNode }) {
 
   return (
     <main className="min-w-0 w-full flex-1 overflow-x-clip p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8">
-      <div className="mx-auto w-full min-w-0 max-w-5xl">{children}</div>
+      <div className="mx-auto w-full min-w-0 max-w-7xl">{children}</div>
     </main>
   );
 }

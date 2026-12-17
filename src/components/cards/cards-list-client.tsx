@@ -183,7 +183,7 @@ export function CardsListClient({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               <Link href={`/dashboard/cards/${card.id}/edit`}>
                 <Button variant="default" size="sm">
                   <Edit className="h-3.5 w-3.5" />
@@ -209,7 +209,14 @@ export function CardsListClient({
                 onClick={() => void downloadCardPdf(card)}
               >
                 <FileDown className="h-3.5 w-3.5" />
-                {downloadingId === card.id ? "Exporting..." : "Download PDF"}
+                {downloadingId === card.id ? (
+                  "Exporting..."
+                ) : (
+                  <>
+                    <span className="sm:hidden">PDF</span>
+                    <span className="hidden sm:inline">Download PDF</span>
+                  </>
+                )}
               </Button>
               <Button
                 variant="outline"
