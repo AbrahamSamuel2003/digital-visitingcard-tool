@@ -12,8 +12,11 @@ import {
   Trash2,
   PlusSquare,
   Copy,
+  FileDown,
 } from "lucide-react";
 import { toast } from "sonner";
+import type { CardSideDesign } from "@/types/card-design";
+import { useCardPdfExport } from "@/components/designer/export-card-pdf";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CardsEmptyIllustration } from "@/components/cards/cards-empty-illustration";
@@ -36,7 +39,36 @@ export function CardsListClient({
   const router = useRouter();
   const [cards, setCards] = useState(initialCards);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const { exporting, exportCardPdf, exportStage } = useCardPdfExport();
+
+  async function downloadCardPdf(card: CardListItem) {
+    setDownloadingId(card.id);
+    try {
+      const res = await fetch(`/api/cards/${card.id}`);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.card?.design) {
+        throw new Error(data?.error ?? "Could not load card design for PDF");
+      }
+      const c = data.card;
+      await exportCardPdf({
+        cardId: c.id,
+        cardName: c.cardName,
+        frontDesign: c.design.frontDesign as CardSideDesign,
+        backDesign: c.design.backDesign as CardSideDesign,
+        profile: c.profile ?? {},
+        qrSvg: c.qrProfile?.qrSvg,
+        widthMm: Number(c.design.cardWidth),
+        heightMm: Number(c.design.cardHeight),
+        bleedMm: Number(c.design.bleedMm),
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "PDF export failed");
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   async function updateStatus(
     id: string,
@@ -120,15 +152,16 @@ export function CardsListClient({
   }
 
   return (
-    <div className="grid gap-4">
-      {cards.map((card) => (
-        <Card key={card.id}>
-          <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
-                <h3 className="text-base font-semibold text-foreground">
-                  {card.cardName}
-                </h3>
+    <>
+      <div className="grid gap-4">
+        {cards.map((card) => (
+          <Card key={card.id}>
+            <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h3 className="break-words text-base font-semibold text-foreground">
+                    {card.cardName}
+                  </h3>
                 <span
                   className={`rounded px-2 py-0.5 font-mono text-[11px] font-semibold ${
                     card.status === "PUBLISHED"
@@ -169,6 +202,15 @@ export function CardsListClient({
                   QR SVG
                 </Button>
               </a>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={exporting || downloadingId === card.id}
+                onClick={() => void downloadCardPdf(card)}
+              >
+                <FileDown className="h-3.5 w-3.5" />
+                {downloadingId === card.id ? "Exporting..." : "Download PDF"}
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -240,7 +282,9 @@ export function CardsListClient({
           </CardContent>
         </Card>
       ))}
-    </div>
+      </div>
+      {exportStage}
+    </>
   );
 }
 
