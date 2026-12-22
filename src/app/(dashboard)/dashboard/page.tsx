@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlusSquare, UserCircle, ExternalLink, Layers, FileEdit, CheckCircle2 } from "lucide-react";
+import { PlusSquare, UserCircle, ExternalLink } from "lucide-react";
 import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
@@ -40,29 +40,21 @@ export default async function DashboardPage() {
     {
       label: "Total Cards",
       value: totalCards,
-      icon: Layers,
-      accent: "text-primary bg-primary/10",
       valueClass: "text-foreground",
     },
     {
       label: "Digital Profiles",
       value: profileCount,
-      icon: UserCircle,
-      accent: "text-sky-600 bg-sky-500/10",
       valueClass: "text-foreground",
     },
     {
       label: "Draft Cards",
       value: draftCards,
-      icon: FileEdit,
-      accent: "text-amber-600 bg-amber-500/10",
       valueClass: "text-foreground",
     },
     {
       label: "Published",
       value: publishedCards,
-      icon: CheckCircle2,
-      accent: "text-emerald-600 bg-emerald-500/10",
       valueClass: "text-accent",
     },
   ];
@@ -109,30 +101,22 @@ export default async function DashboardPage() {
 
       {/* Overview Statistics: 2x2 symmetric grid on mobile, 4 columns on desktop */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={stat.label} className="shadow-xs">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3.5 pb-1.5 sm:p-5 sm:pb-2">
-                <CardTitle className="text-[11px] font-medium text-muted-foreground sm:text-xs">
-                  {stat.label}
-                </CardTitle>
-                <div
-                  className={`flex h-7 w-7 items-center justify-center rounded-lg ${stat.accent}`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </div>
-              </CardHeader>
-              <CardContent className="p-3.5 pt-0 sm:p-5 sm:pt-0">
-                <p
-                  className={`font-mono text-2xl font-bold tracking-tight ${stat.valueClass}`}
-                >
-                  {stat.value}
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {stats.map((stat) => (
+          <Card key={stat.label} className="shadow-xs">
+            <CardHeader className="p-3.5 pb-1.5 sm:p-5 sm:pb-2">
+              <CardTitle className="text-[11px] font-medium text-muted-foreground sm:text-xs">
+                {stat.label}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-3.5 pt-0 sm:p-5 sm:pt-0">
+              <p
+                className={`font-mono text-2xl font-bold tracking-tight ${stat.valueClass}`}
+              >
+                {stat.value}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Recent Visiting Cards */}
