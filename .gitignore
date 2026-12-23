@@ -14,6 +14,8 @@
 /coverage
 /playwright-report/
 /test-results/
+/playwright.config.ts
+/tests/
 
 # next.js
 /.next/
