@@ -89,15 +89,12 @@ export function StudioTour({ userId }: { userId: string }) {
   }
 
   useEffect(() => {
-    if (isStudioEditor) return;
+    if (isStudioEditor || pathname !== "/dashboard") return;
     try {
       const done = localStorage.getItem(storageKey);
       if (!done) {
         const timer = setTimeout(() => {
           setOpen(true);
-          if (pathname !== "/dashboard") {
-            router.push("/dashboard");
-          }
         }, 450);
         return () => clearTimeout(timer);
       }
@@ -105,7 +102,7 @@ export function StudioTour({ userId }: { userId: string }) {
       // Ignore storage access errors
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey, isStudioEditor]);
+  }, [storageKey, isStudioEditor, pathname]);
 
   useEffect(() => {
     const onReplay = () => {
